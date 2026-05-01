@@ -12,7 +12,7 @@ import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useParseRecipe } from "@/hooks/use-parse-recipe";
 import { useSaveRecipe } from "@/hooks/use-save-recipe";
-import { totalTime } from "@/lib/format";
+import { formatTime, totalTime } from "@/lib/format";
 
 export default function FromUrlScreen() {
   const router = useRouter();
@@ -127,7 +127,7 @@ export default function FromUrlScreen() {
                   {totalMinutes && (
                     <View className="absolute bottom-1 left-1 rounded bg-zinc-900/80 px-1.5 py-0.5">
                       <Text className="text-xs font-medium text-white">
-                        {totalMinutes}m
+                        {formatTime(totalMinutes)}
                       </Text>
                     </View>
                   )}
@@ -150,7 +150,7 @@ export default function FromUrlScreen() {
                   )}
                   <Text className="mt-0.5 text-sm text-zinc-500">
                     {[
-                      totalMinutes ? `${totalMinutes} min` : undefined,
+                      totalMinutes ? formatTime(totalMinutes) : undefined,
                       recipe.servings ? `serves ${recipe.servings}` : undefined,
                     ]
                       .filter(Boolean)

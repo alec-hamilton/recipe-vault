@@ -89,8 +89,24 @@ Deno.serve(async (req) => {
           "Mozilla/5.0 (compatible; RecipeVault/1.0; +https://recipevault.app)",
       },
       signal: AbortSignal.timeout(10_000),
-      redirect: "error",
+      redirect: "follow",
     });
+
+    const finalUrl = new URL(response.url);
+    if (finalUrl.protocol !== "https:") {
+      return new Response(
+        JSON.stringify({ error: "Redirect target must use HTTPS" }),
+        { status: 400, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    const redirectError = await validateUrlTarget(finalUrl);
+    if (redirectError) {
+      return new Response(JSON.stringify({ error: redirectError }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     html = await response.text();
   } catch {
     return new Response(

@@ -45,8 +45,6 @@
     "@biomejs/biome": "2.4.13",
     "@tailwindcss/postcss": "^4.2.4",
     "@types/react": "~19.1.0",
-    "eslint": "^9.25.0",
-    "eslint-config-expo": "~10.0.0",
     "postcss": "^8.5.12",
     "supabase": "^2.95.6",
     "tailwindcss": "^4.2.4",
