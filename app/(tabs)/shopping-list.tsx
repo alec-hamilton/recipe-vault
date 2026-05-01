@@ -1,5 +1,5 @@
-import { View, Text } from 'react-native';
-import { StyledSafeAreaView } from '@/components/safe-area-view';
+import { View, Text } from "react-native";
+import { StyledSafeAreaView } from "@/components/safe-area-view";
 
 export default function ShoppingListScreen() {
   return (

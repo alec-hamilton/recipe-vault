@@ -1,0 +1,9 @@
+{
+  "imports": {
+    "@std/assert": "jsr:@std/assert@^1.0.19",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2",
+    "ai": "npm:ai",
+    "@ai-sdk/anthropic": "npm:@ai-sdk/anthropic",
+    "zod": "npm:zod"
+  }
+}
