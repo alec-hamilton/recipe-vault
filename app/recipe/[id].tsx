@@ -1,14 +1,90 @@
-import { View, Text, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, Pressable, Alert, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { RecipeContent } from "@/components/recipe-content";
-import { useRecipe } from "@/hooks/use-recipe";
+import { useRecipe } from "@/queries/use-recipe";
+import { useShoppingList } from "@/queries/use-shopping-list";
+import { useRecipeOnShoppingList } from "@/hooks/use-recipe-on-shopping-list";
+import { useAddRecipeToShoppingList } from "@/mutations/use-add-recipe-to-shopping-list";
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { data: recipe, isLoading } = useRecipe(id);
+  const { data: shoppingList } = useShoppingList();
+  const isOnShoppingList = useRecipeOnShoppingList(id);
+  const addToShoppingList = useAddRecipeToShoppingList();
+
+  function handleAddToShoppingList() {
+    if (!recipe) return;
+
+    if (isOnShoppingList) {
+      router.push("/(tabs)/shopping-list");
+      return;
+    }
+
+    const allItems = shoppingList?.shopping_list_recipes.flatMap(
+      (listRecipe) => listRecipe.shopping_list_items,
+    ) ?? [];
+    const hasItems = allItems.length > 0;
+    const allTicked = hasItems && allItems.every((item) => item.is_ticked);
+    const hasUnticked = hasItems && allItems.some((item) => !item.is_ticked);
+
+    function addRecipe(clearExisting: boolean) {
+      addToShoppingList.mutate(
+        { recipeId: id, clearExisting },
+        {
+          onSuccess: () => {
+            Alert.alert(
+              "Added!",
+              `${recipe?.title} added to your shopping list.`,
+              [
+                { text: "OK" },
+                {
+                  text: "View",
+                  onPress: () => router.push("/(tabs)/shopping-list"),
+                },
+              ],
+            );
+          },
+        },
+      );
+    }
+
+    if (!hasItems) {
+      addRecipe(false);
+      return;
+    }
+
+    if (allTicked) {
+      Alert.alert(
+        "Start fresh?",
+        "Your current shopping list is complete. Clear it and start a new one?",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Clear & add", onPress: () => addRecipe(true) },
+        ],
+      );
+      return;
+    }
+
+    if (hasUnticked) {
+      Alert.alert(
+        "Add to list",
+        "You still have items to buy on your shopping list.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Add to current list", onPress: () => addRecipe(false) },
+          {
+            text: "Clear & start fresh",
+            style: "destructive",
+            onPress: () => addRecipe(true),
+          },
+        ],
+      );
+    }
+  }
 
   if (isLoading || !recipe) {
     return (
@@ -45,19 +121,42 @@ export default function RecipeScreen() {
         steps={recipe.steps}
       >
         <View className="absolute bottom-0 left-0 right-0 px-5 pb-8 pt-3">
-          <View className="flex-row items-center justify-between rounded-2xl bg-zinc-900 px-5 py-4">
+          <Pressable
+            onPress={handleAddToShoppingList}
+            className={`flex-row items-center justify-between rounded-2xl px-5 py-4 ${
+              isOnShoppingList ? "bg-zinc-200" : "bg-zinc-900"
+            }`}
+          >
             <View>
-              <Text className="text-base font-semibold text-white">
-                Cook this
+              <Text
+                className={`text-base font-semibold ${
+                  isOnShoppingList ? "text-zinc-700" : "text-white"
+                }`}
+              >
+                {isOnShoppingList ? "On shopping list" : "Cook this"}
               </Text>
-              <Text className="text-xs uppercase tracking-wide text-zinc-400">
-                Add {recipe.ingredients.length} items to shopping
+              <Text
+                className={`text-xs uppercase tracking-wide ${
+                  isOnShoppingList ? "text-zinc-500" : "text-zinc-400"
+                }`}
+              >
+                {isOnShoppingList
+                  ? `${recipe.ingredients.length} items added`
+                  : `Add ${recipe.ingredients.length} items to shopping`}
               </Text>
             </View>
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-white">
-              <IconSymbol name="chevron.right" size={18} color="#18181b" />
+            <View
+              className={`h-10 w-10 items-center justify-center rounded-full ${
+                isOnShoppingList ? "bg-zinc-400" : "bg-white"
+              }`}
+            >
+              <IconSymbol
+                name={isOnShoppingList ? "checkmark" : "chevron.right"}
+                size={18}
+                color={isOnShoppingList ? "#ffffff" : "#18181b"}
+              />
             </View>
-          </View>
+          </Pressable>
         </View>
       </RecipeContent>
 

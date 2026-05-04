@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
-import { useParseRecipe } from "@/hooks/use-parse-recipe";
+import { useParseRecipe } from "@/mutations/use-parse-recipe";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
 
 export default function FromUrlScreen() {

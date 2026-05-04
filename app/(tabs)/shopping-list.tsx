@@ -1,17 +1,154 @@
-import { View, Text } from "react-native";
+import { useMemo } from "react";
+import { Alert, SectionList, Text, View } from "react-native";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { EmptyState } from "@/components/shopping-list/empty-state";
+import { ProgressBar } from "@/components/shopping-list/progress-bar";
+import { RecipeChips } from "@/components/shopping-list/recipe-chips";
+import { AisleSectionHeader } from "@/components/shopping-list/aisle-section";
+import { ItemRow } from "@/components/shopping-list/item-row";
+import { ListMenu } from "@/components/shopping-list/list-menu";
+import { useShoppingList } from "@/queries/use-shopping-list";
+import { useRemoveRecipeFromShoppingList } from "@/mutations/use-remove-recipe-from-shopping-list";
+import { useToggleShoppingListItem } from "@/mutations/use-toggle-shopping-list-item";
+import { useClearShoppingList } from "@/mutations/use-clear-shopping-list";
+import { AISLES } from "@/schemas/aisles";
+import {
+  mergeItems,
+  totalProgress,
+  type MergedItem,
+} from "@/lib/shopping-list";
 
 export default function ShoppingListScreen() {
+  const { data: shoppingList } = useShoppingList();
+  const removeRecipe = useRemoveRecipeFromShoppingList();
+  const toggleItem = useToggleShoppingListItem();
+  const clearList = useClearShoppingList();
+
+  const grouped = useMemo(() => {
+    if (!shoppingList) return new Map<string, MergedItem[]>();
+    return mergeItems(shoppingList);
+  }, [shoppingList]);
+
+  const { ticked, total } = useMemo(() => totalProgress(grouped), [grouped]);
+
+  const isEmpty = total === 0;
+
+  const sections = useMemo(() => {
+    return AISLES.filter((aisle) => grouped.has(aisle)).map((aisle) => ({
+      title: aisle,
+      data: grouped.get(aisle) ?? [],
+    }));
+  }, [grouped]);
+
+  const recipes = useMemo(() => {
+    if (!shoppingList) return [];
+    return shoppingList.shopping_list_recipes.map((listRecipe) => ({
+      id: listRecipe.recipe_id,
+      shoppingListRecipeId: listRecipe.id,
+      title: listRecipe.recipe.title,
+    }));
+  }, [shoppingList]);
+
+  function handleRemoveRecipe(shoppingListRecipeId: string) {
+    if (!shoppingList) return;
+
+    const listRecipe = shoppingList.shopping_list_recipes.find(
+      (recipe) => recipe.id === shoppingListRecipeId,
+    );
+    if (!listRecipe) return;
+
+    const tickedItems = listRecipe.shopping_list_items.filter(
+      (item) => item.is_ticked,
+    );
+
+    if (tickedItems.length > 0) {
+      Alert.alert(
+        "Remove recipe?",
+        `${tickedItems.length} item${tickedItems.length === 1 ? "" : "s"} from this recipe ${tickedItems.length === 1 ? "has" : "have"} already been ticked off. Remove anyway?`,
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Remove",
+            style: "destructive",
+            onPress: () => removeRecipe.mutate({ shoppingListRecipeId }),
+          },
+        ],
+      );
+    } else {
+      removeRecipe.mutate({ shoppingListRecipeId });
+    }
+  }
+
+  function handleToggle(itemIds: string[], isTicked: boolean) {
+    toggleItem.mutate({ itemIds, isTicked });
+  }
+
+  function handleClearTicked() {
+    if (!shoppingList) return;
+    clearList.mutate({ shoppingListId: shoppingList.id, mode: "ticked" });
+  }
+
+  function handleClearAll() {
+    if (!shoppingList) return;
+    Alert.alert(
+      "Clear all?",
+      "This will remove all recipes and items from your shopping list.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Clear all",
+          style: "destructive",
+          onPress: () =>
+            clearList.mutate({ shoppingListId: shoppingList.id, mode: "all" }),
+        },
+      ],
+    );
+  }
+
+  if (isEmpty) {
+    return (
+      <StyledSafeAreaView className="flex-1 bg-stone-50" edges={["top"]}>
+        <View className="px-5 pb-2 pt-2">
+          <Text className="text-3xl font-bold text-zinc-900">Shopping</Text>
+        </View>
+        <EmptyState />
+      </StyledSafeAreaView>
+    );
+  }
+
   return (
-    <StyledSafeAreaView className="flex-1 bg-white dark:bg-zinc-900">
-      <View className="flex-1 items-center justify-center px-6">
-        <Text className="text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-          Shopping List
-        </Text>
-        <Text className="mt-2 text-zinc-500 dark:text-zinc-400">
-          Select recipes to build your shopping list.
+    <StyledSafeAreaView className="flex-1 bg-stone-50" edges={["top"]}>
+      <View className="px-5 pb-2 pt-2">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-3xl font-bold text-zinc-900">Shopping</Text>
+          <ListMenu
+            onClearTicked={handleClearTicked}
+            onClearAll={handleClearAll}
+          />
+        </View>
+        <Text className="mt-0.5 text-sm text-zinc-500">
+          {total - ticked} to buy{ticked > 0 ? ` · ${ticked} ticked off` : ""}
         </Text>
       </View>
+
+      <RecipeChips recipes={recipes} onRemove={handleRemoveRecipe} />
+      <ProgressBar ticked={ticked} total={total} />
+
+      <SectionList
+        sections={sections}
+        keyExtractor={(item) => item.itemIds.join(",")}
+        renderSectionHeader={({ section }) => (
+          <AisleSectionHeader
+            aisle={section.title}
+            items={section.data}
+          />
+        )}
+        renderItem={({ item }) => (
+          <ItemRow item={item} onToggle={handleToggle} />
+        )}
+        contentContainerClassName="pb-8"
+        stickySectionHeadersEnabled
+      />
     </StyledSafeAreaView>
   );
 }

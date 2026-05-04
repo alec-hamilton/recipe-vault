@@ -1,10 +1,10 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import "../global.css";
 import { useDevAuth } from "@/hooks/use-dev-auth";
-import { queryClient } from "@/lib/query-client";
+import { queryClient, asyncStoragePersister } from "@/lib/query-client";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -16,7 +16,16 @@ export default function RootLayout() {
   if (!isReady) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: asyncStoragePersister,
+        dehydrateOptions: {
+          shouldDehydrateQuery: (query) =>
+            query.queryKey[0] === "shopping-list",
+        },
+      }}
+    >
       <Stack>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
@@ -29,6 +38,6 @@ export default function RootLayout() {
         <Stack.Screen name="recipe/[id]" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="auto" />
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

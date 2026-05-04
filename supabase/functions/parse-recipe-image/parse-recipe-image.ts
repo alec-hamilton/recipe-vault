@@ -2,17 +2,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import type { ParsedRecipe } from "../../../schemas/parsed-recipe.ts";
-
-const aisles = [
-  "Fresh Fruit, Veg & Flowers",
-  "Meat & Fish",
-  "Dairy, Eggs & Chilled",
-  "Bakery",
-  "Tins, Cans & Packets",
-  "Spices & Condiments",
-  "Frozen",
-  "Other",
-] as const;
+import { AISLES } from "../../../schemas/aisles.ts";
 
 const recipeExtractionSchema = z.object({
   title: z.string(),
@@ -28,7 +18,7 @@ const recipeExtractionSchema = z.object({
       quantity: z.number().optional(),
       unit: z.string().optional(),
       preparation: z.string().optional(),
-      aisle: z.enum(aisles),
+      aisle: z.enum(AISLES),
     }),
   ),
   steps: z.array(

@@ -28,6 +28,9 @@ const MAPPING = {
   plus: "add",
   "lightbulb.max.fill": "lightbulb",
   xmark: "close",
+  checkmark: "check",
+  "xmark.circle.fill": "cancel",
+  "ellipsis.circle": "more-horiz",
 } as IconMapping;
 
 /**

@@ -1,0 +1,33 @@
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
+
+export function useShoppingList() {
+  return useQuery({
+    queryKey: ["shopping-list"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("shopping_lists")
+        .select(
+          `
+          *,
+          shopping_list_recipes (
+            *,
+            recipe:recipes ( id, title, image_url, prep_time_minutes, cook_time_minutes ),
+            shopping_list_items (
+              *,
+              ingredient:ingredients ( id, name, quantity, unit, aisle, raw_text )
+            )
+          )
+        `,
+        )
+        .maybeSingle();
+
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export type ShoppingListData = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof useShoppingList>["refetch"]>>["data"]
+>;

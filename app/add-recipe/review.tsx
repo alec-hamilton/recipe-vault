@@ -3,7 +3,7 @@ import { Redirect, useRouter } from "expo-router";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { RecipeContent } from "@/components/recipe-content";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
-import { useSaveRecipe } from "@/hooks/use-save-recipe";
+import { useSaveRecipe } from "@/mutations/use-save-recipe";
 
 export default function ReviewScreen() {
   const router = useRouter();

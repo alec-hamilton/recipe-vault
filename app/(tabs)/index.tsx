@@ -1,6 +1,6 @@
 import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import { useRecipes } from "@/hooks/use-recipes";
+import { useRecipes } from "@/queries/use-recipes";
 import { formatTime, totalTime } from "@/lib/format";
 import { useRouter } from "expo-router";
 import { FlatList, Image, Pressable, Text, View } from "react-native";

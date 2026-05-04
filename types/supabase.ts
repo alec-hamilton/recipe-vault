@@ -135,6 +135,106 @@ export type Database = {
         }
         Relationships: []
       }
+      shopping_list_items: {
+        Row: {
+          id: string
+          ingredient_id: string
+          is_ticked: boolean
+          shopping_list_id: string
+          shopping_list_recipe_id: string
+        }
+        Insert: {
+          id?: string
+          ingredient_id: string
+          is_ticked?: boolean
+          shopping_list_id: string
+          shopping_list_recipe_id: string
+        }
+        Update: {
+          id?: string
+          ingredient_id?: string
+          is_ticked?: boolean
+          shopping_list_id?: string
+          shopping_list_recipe_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_list_items_ingredient_id_fkey"
+            columns: ["ingredient_id"]
+            isOneToOne: false
+            referencedRelation: "ingredients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopping_list_items_shopping_list_id_fkey"
+            columns: ["shopping_list_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopping_list_items_shopping_list_recipe_id_fkey"
+            columns: ["shopping_list_recipe_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_list_recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shopping_list_recipes: {
+        Row: {
+          added_at: string
+          id: string
+          recipe_id: string
+          shopping_list_id: string
+        }
+        Insert: {
+          added_at?: string
+          id?: string
+          recipe_id: string
+          shopping_list_id: string
+        }
+        Update: {
+          added_at?: string
+          id?: string
+          recipe_id?: string
+          shopping_list_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shopping_list_recipes_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shopping_list_recipes_shopping_list_id_fkey"
+            columns: ["shopping_list_id"]
+            isOneToOne: false
+            referencedRelation: "shopping_lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      shopping_lists: {
+        Row: {
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       steps: {
         Row: {
           id: string
