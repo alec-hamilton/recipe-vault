@@ -1,10 +1,15 @@
 import { Stack } from "expo-router";
+import { ParsedRecipeProvider } from "@/contexts/parsed-recipe";
 
 export default function AddRecipeLayout() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="index" />
-      <Stack.Screen name="from-url" />
-    </Stack>
+    <ParsedRecipeProvider>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="from-url" />
+        <Stack.Screen name="from-photo" />
+        <Stack.Screen name="review" />
+      </Stack>
+    </ParsedRecipeProvider>
   );
 }

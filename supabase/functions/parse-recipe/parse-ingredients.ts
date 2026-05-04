@@ -1,7 +1,7 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import type { ParsedIngredient, ParsedRecipe } from "../../../types/recipe.ts";
+import type { ParsedIngredient, ParsedRecipe } from "../../../schemas/parsed-recipe.ts";
 
 const aisles = [
   "Fresh Fruit, Veg & Flowers",

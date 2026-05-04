@@ -1,4 +1,4 @@
-import type { ParsedRecipe } from "../../../types/recipe.ts";
+import type { ParsedRecipe } from "../../../schemas/parsed-recipe.ts";
 
 export function parseRecipeFromHtml(
   html: string,
@@ -81,6 +81,7 @@ function normalize(
   const result: ParsedRecipe = {
     title: String(recipe.name ?? ""),
     source_url: sourceUrl,
+    source_type: "url",
     ingredients,
     steps,
   };

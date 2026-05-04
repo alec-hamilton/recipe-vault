@@ -1,10 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import type { ParsedRecipe } from "@/types/recipe";
+import { parsedRecipeSchema } from "@/schemas/parsed-recipe";
 
 export function useParseRecipe() {
   return useMutation({
-    mutationFn: async (url: string): Promise<ParsedRecipe> => {
+    mutationFn: async (url: string) => {
       const { data, error } = await supabase.functions.invoke("parse-recipe", {
         body: { url },
       });
@@ -16,7 +16,7 @@ export function useParseRecipe() {
         );
       }
 
-      return data as ParsedRecipe;
+      return parsedRecipeSchema.parse(data);
     },
   });
 }

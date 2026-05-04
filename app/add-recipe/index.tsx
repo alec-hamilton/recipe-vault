@@ -21,7 +21,7 @@ export default function AddRecipeScreen() {
       iconBg: "bg-zinc-900",
       title: "Photo from cookbook",
       subtitle: "Snap the page — we'll read the title, ingredients and steps.",
-      disabled: true,
+      onPress: () => router.push("/add-recipe/from-photo"),
     },
     {
       icon: "link",

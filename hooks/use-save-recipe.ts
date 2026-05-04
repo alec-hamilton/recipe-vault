@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import type { ParsedRecipe } from "@/types/recipe";
+import type { ParsedRecipe } from "@/schemas/parsed-recipe";
 
 export function useSaveRecipe() {
   const queryClient = useQueryClient();
@@ -20,6 +20,7 @@ export function useSaveRecipe() {
           title: recipe.title,
           description: recipe.description,
           source_url: recipe.source_url,
+          source_type: recipe.source_type,
           source_name: recipe.source_name,
           image_url: recipe.image_url,
           servings: recipe.servings,
