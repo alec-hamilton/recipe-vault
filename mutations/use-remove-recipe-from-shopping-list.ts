@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import type { ShoppingListData } from "@/queries/use-shopping-list";
+import { optimisticUpdate, rollback, invalidate } from "@/lib/shopping-list-cache";
 
 export function useRemoveRecipeFromShoppingList() {
   const queryClient = useQueryClient();
@@ -18,29 +18,19 @@ export function useRemoveRecipeFromShoppingList() {
 
       if (error) throw error;
     },
-    onMutate: async ({ shoppingListRecipeId }) => {
-      await queryClient.cancelQueries({ queryKey: ["shopping-list"] });
-
-      const previous =
-        queryClient.getQueryData<ShoppingListData>(["shopping-list"]);
-
-      if (previous) {
-        const updated = structuredClone(previous);
-        updated.shopping_list_recipes = updated.shopping_list_recipes.filter(
+    onMutate: ({ shoppingListRecipeId }) => ({
+      previous: optimisticUpdate(queryClient, (data) => ({
+        ...data,
+        shopping_list_recipes: data.shopping_list_recipes.filter(
           (r) => r.id !== shoppingListRecipeId,
-        );
-        queryClient.setQueryData(["shopping-list"], updated);
-      }
-
-      return { previous };
-    },
+        ),
+      })),
+    }),
     onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(["shopping-list"], context.previous);
-      }
+      rollback(queryClient, context?.previous);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
+      invalidate(queryClient);
     },
   });
 }

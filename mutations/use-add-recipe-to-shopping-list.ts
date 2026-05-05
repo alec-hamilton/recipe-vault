@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { invalidate } from "@/lib/shopping-list-cache";
 
 export function useAddRecipeToShoppingList() {
   const queryClient = useQueryClient();
@@ -65,7 +66,7 @@ export function useAddRecipeToShoppingList() {
       return list.id;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
+      invalidate(queryClient);
     },
   });
 }

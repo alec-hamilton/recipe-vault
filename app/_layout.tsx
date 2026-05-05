@@ -5,6 +5,7 @@ import "react-native-reanimated";
 import "../global.css";
 import { useDevAuth } from "@/hooks/use-dev-auth";
 import { queryClient, asyncStoragePersister } from "@/lib/query-client";
+import { shoppingListKey } from "@/lib/shopping-list-cache";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -22,7 +23,7 @@ export default function RootLayout() {
         persister: asyncStoragePersister,
         dehydrateOptions: {
           shouldDehydrateQuery: (query) =>
-            query.queryKey[0] === "shopping-list",
+            query.queryKey[0] === shoppingListKey[0],
         },
       }}
     >

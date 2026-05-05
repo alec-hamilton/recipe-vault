@@ -1,52 +1,16 @@
-import { createClient } from "@supabase/supabase-js";
+import { authenticatedRequest } from "../_shared/authenticated-request.ts";
 import { enrichIngredients } from "./parse-ingredients.ts";
 import { parseRecipeFromHtml } from "./parse-recipe.ts";
 import { validateUrlTarget } from "./validate-url.ts";
 
-// biome-ignore lint/style/noNonNullAssertion: <>
-const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-// biome-ignore lint/style/noNonNullAssertion: <>
-const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-// TODO: create a wrapper for the supabase client and Auth
 Deno.serve(async (req) => {
-  if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "Method not allowed" }), {
-      status: 405,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  const auth = await authenticatedRequest(req);
+  if (!auth.ok) return auth.response;
 
-  const authHeader =
-    req.headers.get("Authorization") ?? req.headers.get("authorization");
-  if (!authHeader) {
-    return new Response(JSON.stringify({ error: "Missing authorization" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  const { body } = auth;
+  const url = (body as Record<string, unknown>)?.url;
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    global: { headers: { Authorization: authHeader } },
-  });
-  const { error: authError } = await supabase.auth.getUser();
-  if (authError) {
-    return new Response(JSON.stringify({ error: "Invalid authorization" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  let body: { url?: string };
-  try {
-    body = await req.json();
-  } catch {
-    return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
-      status: 400,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-
-  if (!body.url || typeof body.url !== "string") {
+  if (!url || typeof url !== "string") {
     return new Response(JSON.stringify({ error: "Missing url field" }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
@@ -55,7 +19,7 @@ Deno.serve(async (req) => {
 
   let parsedUrl: URL;
   try {
-    parsedUrl = new URL(body.url);
+    parsedUrl = new URL(url);
   } catch {
     return new Response(JSON.stringify({ error: "Invalid URL" }), {
       status: 400,
@@ -83,7 +47,7 @@ Deno.serve(async (req) => {
 
   let html: string;
   try {
-    const response = await fetch(body.url, {
+    const response = await fetch(url, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (compatible; RecipeVault/1.0; +https://recipevault.app)",
@@ -116,7 +80,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const recipe = parseRecipeFromHtml(html, body.url);
+    const recipe = parseRecipeFromHtml(html, url);
     const enriched = await enrichIngredients(recipe);
     return new Response(JSON.stringify(enriched), {
       status: 200,

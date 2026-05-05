@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
+import { shoppingListKey } from "@/lib/shopping-list-cache";
 
 export function useShoppingList() {
   return useQuery({
-    queryKey: ["shopping-list"],
+    queryKey: shoppingListKey,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("shopping_lists")

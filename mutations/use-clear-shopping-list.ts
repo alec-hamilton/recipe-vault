@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import type { ShoppingListData } from "@/queries/use-shopping-list";
+import { optimisticUpdate, rollback, invalidate } from "@/lib/shopping-list-cache";
 
 export function useClearShoppingList() {
   const queryClient = useQueryClient();
@@ -51,38 +51,26 @@ export function useClearShoppingList() {
         if (cleanupError) throw cleanupError;
       }
     },
-    onMutate: async ({ mode }) => {
-      await queryClient.cancelQueries({ queryKey: ["shopping-list"] });
+    onMutate: ({ mode }) => ({
+      previous: optimisticUpdate(queryClient, (data) => {
+        if (mode === "all") return null;
 
-      const previous =
-        queryClient.getQueryData<ShoppingListData>(["shopping-list"]);
-
-      if (previous) {
-        if (mode === "all") {
-          queryClient.setQueryData(["shopping-list"], null);
-        } else {
-          const updated = structuredClone(previous);
-          for (const recipe of updated.shopping_list_recipes) {
-            recipe.shopping_list_items = recipe.shopping_list_items.filter(
-              (item) => !item.is_ticked,
-            );
-          }
-          updated.shopping_list_recipes = updated.shopping_list_recipes.filter(
-            (r) => r.shopping_list_items.length > 0,
+        for (const recipe of data.shopping_list_recipes) {
+          recipe.shopping_list_items = recipe.shopping_list_items.filter(
+            (item) => !item.is_ticked,
           );
-          queryClient.setQueryData(["shopping-list"], updated);
         }
-      }
-
-      return { previous };
-    },
+        data.shopping_list_recipes = data.shopping_list_recipes.filter(
+          (r) => r.shopping_list_items.length > 0,
+        );
+        return data;
+      }),
+    }),
     onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(["shopping-list"], context.previous);
-      }
+      rollback(queryClient, context?.previous);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
+      invalidate(queryClient);
     },
   });
 }

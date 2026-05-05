@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import type { ShoppingListData } from "@/queries/use-shopping-list";
+import { optimisticUpdate, rollback, invalidate } from "@/lib/shopping-list-cache";
 
 export function useToggleShoppingListItem() {
   const queryClient = useQueryClient();
@@ -20,33 +20,23 @@ export function useToggleShoppingListItem() {
 
       if (error) throw error;
     },
-    onMutate: async ({ itemIds, isTicked }) => {
-      await queryClient.cancelQueries({ queryKey: ["shopping-list"] });
-
-      const previous =
-        queryClient.getQueryData<ShoppingListData>(["shopping-list"]);
-
-      if (previous) {
-        const updated = structuredClone(previous);
-        for (const slr of updated.shopping_list_recipes) {
+    onMutate: ({ itemIds, isTicked }) => ({
+      previous: optimisticUpdate(queryClient, (data) => {
+        for (const slr of data.shopping_list_recipes) {
           for (const item of slr.shopping_list_items) {
             if (itemIds.includes(item.id)) {
               item.is_ticked = isTicked;
             }
           }
         }
-        queryClient.setQueryData(["shopping-list"], updated);
-      }
-
-      return { previous };
-    },
+        return data;
+      }),
+    }),
     onError: (_err, _vars, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(["shopping-list"], context.previous);
-      }
+      rollback(queryClient, context?.previous);
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ["shopping-list"] });
+      invalidate(queryClient);
     },
   });
 }
