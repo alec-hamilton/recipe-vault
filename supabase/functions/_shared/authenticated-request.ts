@@ -16,10 +16,10 @@ export async function authenticatedRequest(
   if (req.method !== "POST") {
     return {
       ok: false,
-      response: new Response(
-        JSON.stringify({ error: "Method not allowed" }),
-        { status: 405, headers: JSON_HEADERS },
-      ),
+      response: new Response(JSON.stringify({ error: "Method not allowed" }), {
+        status: 405,
+        headers: JSON_HEADERS,
+      }),
     };
   }
 
@@ -55,10 +55,10 @@ export async function authenticatedRequest(
   } catch {
     return {
       ok: false,
-      response: new Response(
-        JSON.stringify({ error: "Invalid JSON body" }),
-        { status: 400, headers: JSON_HEADERS },
-      ),
+      response: new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+        status: 400,
+        headers: JSON_HEADERS,
+      }),
     };
   }
 

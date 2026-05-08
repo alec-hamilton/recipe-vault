@@ -1,7 +1,10 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import type { ParsedIngredient, ParsedRecipe } from "../../../schemas/parsed-recipe.ts";
+import type {
+  ParsedIngredient,
+  ParsedRecipe,
+} from "../../../schemas/parsed-recipe.ts";
 import { AISLES } from "../../../schemas/aisles.ts";
 
 const ingredientSchema = z.object({
@@ -48,7 +51,9 @@ export async function parseIngredients(
   });
 
   if (!output) {
-    throw new Error("Failed to parse ingredients: no structured output returned");
+    throw new Error(
+      "Failed to parse ingredients: no structured output returned",
+    );
   }
 
   const byIndex = new Map(output.ingredients.map((ing) => [ing.index, ing]));

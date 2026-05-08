@@ -23,10 +23,12 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error("Recipe extraction failed:", err);
     const message =
-      err instanceof Error ? err.message : "Failed to extract recipe from images";
-    return new Response(
-      JSON.stringify({ error: message }),
-      { status: 422, headers: { "Content-Type": "application/json" } },
-    );
+      err instanceof Error
+        ? err.message
+        : "Failed to extract recipe from images";
+    return new Response(JSON.stringify({ error: message }), {
+      status: 422,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 });

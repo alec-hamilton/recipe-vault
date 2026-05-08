@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { optimisticUpdate, rollback, invalidate } from "@/lib/shopping-list-cache";
+import {
+  optimisticUpdate,
+  rollback,
+  invalidate,
+} from "@/lib/shopping-list-cache";
 
 export function useRemoveRecipeFromShoppingList() {
   const queryClient = useQueryClient();

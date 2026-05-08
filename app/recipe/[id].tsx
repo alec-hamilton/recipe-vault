@@ -24,9 +24,10 @@ export default function RecipeScreen() {
       return;
     }
 
-    const allItems = shoppingList?.shopping_list_recipes.flatMap(
-      (listRecipe) => listRecipe.shopping_list_items,
-    ) ?? [];
+    const allItems =
+      shoppingList?.shopping_list_recipes.flatMap(
+        (listRecipe) => listRecipe.shopping_list_items,
+      ) ?? [];
     const hasItems = allItems.length > 0;
     const allTicked = hasItems && allItems.every((item) => item.is_ticked);
     const hasUnticked = hasItems && allItems.some((item) => !item.is_ticked);

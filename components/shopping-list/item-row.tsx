@@ -7,13 +7,17 @@ export function ItemRow({
   onToggle,
 }: {
   item: MergedItem;
-  onToggle: (itemIds: string[], isTicked: boolean) => void;
+  onToggle: (
+    itemIds: string[],
+    isTicked: boolean,
+    source: "recipe" | "custom",
+  ) => void;
 }) {
   const quantityText = item.quantities.join(" + ");
 
   return (
     <Pressable
-      onPress={() => onToggle(item.itemIds, !item.isTicked)}
+      onPress={() => onToggle(item.itemIds, !item.isTicked, item.source)}
       className={`flex-row items-center px-5 py-3 ${
         item.isTicked ? "bg-violet-50" : ""
       }`}
@@ -33,9 +37,7 @@ export function ItemRow({
       <View className="ml-3 flex-1">
         <Text
           className={`text-base font-medium ${
-            item.isTicked
-              ? "text-zinc-400 line-through"
-              : "text-zinc-900"
+            item.isTicked ? "text-zinc-400 line-through" : "text-zinc-900"
           }`}
         >
           {item.displayName}
@@ -50,9 +52,7 @@ export function ItemRow({
       {quantityText ? (
         <Text
           className={`text-sm ${
-            item.isTicked
-              ? "text-zinc-400 line-through"
-              : "text-zinc-600"
+            item.isTicked ? "text-zinc-400 line-through" : "text-zinc-600"
           }`}
         >
           {quantityText}

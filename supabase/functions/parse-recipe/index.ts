@@ -28,13 +28,10 @@ Deno.serve(async (req) => {
   }
 
   if (parsedUrl.protocol !== "https:") {
-    return new Response(
-      JSON.stringify({ error: "URL must use HTTPS" }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      },
-    );
+    return new Response(JSON.stringify({ error: "URL must use HTTPS" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
   const urlError = await validateUrlTarget(parsedUrl);

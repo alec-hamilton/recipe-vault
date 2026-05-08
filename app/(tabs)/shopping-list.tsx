@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Alert, SectionList, Text, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Alert, SectionList, Text, TextInput, View } from "react-native";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { EmptyState } from "@/components/shopping-list/empty-state";
 import { ProgressBar } from "@/components/shopping-list/progress-bar";
@@ -11,6 +11,7 @@ import { useShoppingList } from "@/queries/use-shopping-list";
 import { useRemoveRecipeFromShoppingList } from "@/mutations/use-remove-recipe-from-shopping-list";
 import { useToggleShoppingListItem } from "@/mutations/use-toggle-shopping-list-item";
 import { useClearShoppingList } from "@/mutations/use-clear-shopping-list";
+import { useAddCustomItem } from "@/mutations/use-add-custom-item";
 import { AISLES } from "@/schemas/aisles";
 import {
   mergeItems,
@@ -23,6 +24,8 @@ export default function ShoppingListScreen() {
   const removeRecipe = useRemoveRecipeFromShoppingList();
   const toggleItem = useToggleShoppingListItem();
   const clearList = useClearShoppingList();
+  const addCustomItem = useAddCustomItem();
+  const [customItemName, setCustomItemName] = useState("");
 
   const grouped = useMemo(() => {
     if (!shoppingList) return new Map<string, MergedItem[]>();
@@ -79,8 +82,19 @@ export default function ShoppingListScreen() {
     }
   }
 
-  function handleToggle(itemIds: string[], isTicked: boolean) {
-    toggleItem.mutate({ itemIds, isTicked });
+  function handleToggle(
+    itemIds: string[],
+    isTicked: boolean,
+    source: "recipe" | "custom",
+  ) {
+    toggleItem.mutate({ itemIds, isTicked, source });
+  }
+
+  function handleAddCustomItem() {
+    const trimmed = customItemName.trim();
+    if (!trimmed) return;
+    setCustomItemName("");
+    addCustomItem.mutate({ name: trimmed });
   }
 
   function handleClearTicked() {
@@ -105,12 +119,27 @@ export default function ShoppingListScreen() {
     );
   }
 
+  const addItemInput = (
+    <View className="mx-5 mb-4">
+      <TextInput
+        className="h-12 rounded-lg border border-zinc-200 bg-white px-4 text-base text-zinc-900"
+        placeholder="Add an item..."
+        placeholderTextColor="#a1a1aa"
+        value={customItemName}
+        onChangeText={setCustomItemName}
+        onSubmitEditing={handleAddCustomItem}
+        returnKeyType="done"
+      />
+    </View>
+  );
+
   if (isEmpty) {
     return (
       <StyledSafeAreaView className="flex-1 bg-stone-50" edges={["top"]}>
         <View className="px-5 pb-2 pt-2">
           <Text className="text-3xl font-bold text-zinc-900">Shopping</Text>
         </View>
+        {addItemInput}
         <EmptyState />
       </StyledSafeAreaView>
     );
@@ -131,21 +160,21 @@ export default function ShoppingListScreen() {
         </Text>
       </View>
 
-      <RecipeChips recipes={recipes} onRemove={handleRemoveRecipe} />
+      {recipes.length > 0 && (
+        <RecipeChips recipes={recipes} onRemove={handleRemoveRecipe} />
+      )}
       <ProgressBar ticked={ticked} total={total} />
 
       <SectionList
         sections={sections}
         keyExtractor={(item) => item.itemIds.join(",")}
         renderSectionHeader={({ section }) => (
-          <AisleSectionHeader
-            aisle={section.title}
-            items={section.data}
-          />
+          <AisleSectionHeader aisle={section.title} items={section.data} />
         )}
         renderItem={({ item }) => (
           <ItemRow item={item} onToggle={handleToggle} />
         )}
+        ListHeaderComponent={addItemInput}
         contentContainerClassName="pb-8"
         stickySectionHeadersEnabled
       />

@@ -12,8 +12,7 @@ export function useParseRecipeImage() {
 
       if (error) {
         throw new Error(
-          data?.error ??
-            "Failed to parse recipe from image. Please try again.",
+          data?.error ?? "Failed to parse recipe from image. Please try again.",
         );
       }
 

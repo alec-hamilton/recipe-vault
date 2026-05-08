@@ -20,10 +20,7 @@ export function useAddRecipeToShoppingList() {
       if (!user) throw new Error("Not authenticated");
 
       if (clearExisting) {
-        await supabase
-          .from("shopping_lists")
-          .delete()
-          .eq("user_id", user.id);
+        await supabase.from("shopping_lists").delete().eq("user_id", user.id);
       }
 
       const { data: list, error: listError } = await supabase

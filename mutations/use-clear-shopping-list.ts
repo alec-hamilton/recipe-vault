@@ -1,6 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { optimisticUpdate, rollback, invalidate } from "@/lib/shopping-list-cache";
+import {
+  optimisticUpdate,
+  rollback,
+  invalidate,
+} from "@/lib/shopping-list-cache";
 
 export function useClearShoppingList() {
   const queryClient = useQueryClient();
@@ -30,6 +34,14 @@ export function useClearShoppingList() {
         .eq("is_ticked", true);
 
       if (deleteError) throw deleteError;
+
+      const { error: customDeleteError } = await supabase
+        .from("shopping_list_custom_items")
+        .delete()
+        .eq("shopping_list_id", shoppingListId)
+        .eq("is_ticked", true);
+
+      if (customDeleteError) throw customDeleteError;
 
       const { data: orphaned, error: orphanError } = await supabase
         .from("shopping_list_recipes")
@@ -63,6 +75,8 @@ export function useClearShoppingList() {
         data.shopping_list_recipes = data.shopping_list_recipes.filter(
           (r) => r.shopping_list_items.length > 0,
         );
+        data.shopping_list_custom_items =
+          data.shopping_list_custom_items.filter((item) => !item.is_ticked);
         return data;
       }),
     }),

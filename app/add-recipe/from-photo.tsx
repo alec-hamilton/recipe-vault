@@ -78,9 +78,7 @@ export default function FromPhotoScreen() {
     if (!resized.base64) return;
 
     const base64 = resized.base64;
-    setImages((prev) =>
-      [...prev, { uri: resized.uri, base64 }].slice(0, 3),
-    );
+    setImages((prev) => [...prev, { uri: resized.uri, base64 }].slice(0, 3));
     resetParse();
   }
 
@@ -91,12 +89,15 @@ export default function FromPhotoScreen() {
 
   // TODO: think about streaming the data back into the review screen
   function handleParse() {
-    parse(images.map((img) => img.base64), {
-      onSuccess: (data) => {
-        setRecipe(data);
-        router.push("/add-recipe/review");
+    parse(
+      images.map((img) => img.base64),
+      {
+        onSuccess: (data) => {
+          setRecipe(data);
+          router.push("/add-recipe/review");
+        },
       },
-    });
+    );
   }
 
   return (

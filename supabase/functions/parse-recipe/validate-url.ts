@@ -20,9 +20,7 @@ function isPrivateIp(ip: string): boolean {
   );
 }
 
-export async function validateUrlTarget(
-  url: URL,
-): Promise<string | undefined> {
+export async function validateUrlTarget(url: URL): Promise<string | undefined> {
   const hostname = url.hostname;
 
   if (/^\d+\.\d+\.\d+\.\d+$/.test(hostname) || hostname.includes(":")) {

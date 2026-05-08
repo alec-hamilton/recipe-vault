@@ -18,7 +18,8 @@ export function useShoppingList() {
               *,
               ingredient:ingredients ( id, name, quantity, unit, aisle, raw_text )
             )
-          )
+          ),
+          shopping_list_custom_items (*)
         `,
         )
         .maybeSingle();

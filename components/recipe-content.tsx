@@ -64,9 +64,7 @@ export function RecipeContent({
             </Text>
           ) : undefined}
 
-          <Text className="mt-1 text-2xl font-bold text-zinc-900">
-            {title}
-          </Text>
+          <Text className="mt-1 text-2xl font-bold text-zinc-900">{title}</Text>
 
           {description ? (
             <Text className="mt-2 text-base italic text-zinc-500">

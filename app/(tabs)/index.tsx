@@ -44,7 +44,10 @@ export default function RecipesScreen() {
             </Text>
           }
           renderItem={({ item }) => {
-            const totalMinutes = totalTime(item.prep_time_minutes, item.cook_time_minutes);
+            const totalMinutes = totalTime(
+              item.prep_time_minutes,
+              item.cook_time_minutes,
+            );
 
             const subtitle = [
               item.source_name,

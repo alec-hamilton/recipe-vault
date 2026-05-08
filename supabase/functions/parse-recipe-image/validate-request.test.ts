@@ -3,22 +3,38 @@ import { validateImageRequest } from "./validate-request.ts";
 
 Deno.test("rejects missing images field", () => {
   const result = validateImageRequest({});
-  assertEquals(result, { ok: false, error: "Missing images field", status: 400 });
+  assertEquals(result, {
+    ok: false,
+    error: "Missing images field",
+    status: 400,
+  });
 });
 
 Deno.test("rejects non-object body", () => {
   const result = validateImageRequest("not an object");
-  assertEquals(result, { ok: false, error: "Missing images field", status: 400 });
+  assertEquals(result, {
+    ok: false,
+    error: "Missing images field",
+    status: 400,
+  });
 });
 
 Deno.test("rejects null body", () => {
   const result = validateImageRequest(null);
-  assertEquals(result, { ok: false, error: "Missing images field", status: 400 });
+  assertEquals(result, {
+    ok: false,
+    error: "Missing images field",
+    status: 400,
+  });
 });
 
 Deno.test("rejects non-array images", () => {
   const result = validateImageRequest({ images: "not an array" });
-  assertEquals(result, { ok: false, error: "images must be an array", status: 400 });
+  assertEquals(result, {
+    ok: false,
+    error: "images must be an array",
+    status: 400,
+  });
 });
 
 Deno.test("rejects empty images array", () => {

@@ -23,6 +23,7 @@ describe("mergeItems", () => {
           ],
         },
       ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
@@ -73,6 +74,7 @@ describe("mergeItems", () => {
           ],
         },
       ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
@@ -118,6 +120,7 @@ describe("mergeItems", () => {
           ],
         },
       ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
@@ -158,6 +161,7 @@ describe("mergeItems", () => {
           ],
         },
       ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
@@ -205,6 +209,7 @@ describe("mergeItems", () => {
           ],
         },
       ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
@@ -233,6 +238,7 @@ describe("mergeItems", () => {
           ],
         },
       ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
@@ -240,14 +246,112 @@ describe("mergeItems", () => {
 
     expect(items[0].quantities).toEqual([]);
   });
+
+  it("includes custom items in the correct aisle", () => {
+    const list = {
+      shopping_list_recipes: [],
+      shopping_list_custom_items: [
+        {
+          id: "custom-1",
+          name: "milk",
+          aisle: "Dairy, Eggs & Chilled",
+          is_ticked: false,
+        },
+        { id: "custom-2", name: "bread", aisle: "Bakery", is_ticked: true },
+      ],
+    } as unknown as ShoppingListData;
+
+    const result = mergeItems(list);
+
+    const dairy = result.get("Dairy, Eggs & Chilled")!;
+    expect(dairy).toHaveLength(1);
+    expect(dairy[0]).toMatchObject({
+      displayName: "milk",
+      itemIds: ["custom-1"],
+      isTicked: false,
+      quantities: [],
+      recipeCount: 0,
+      source: "custom",
+    });
+
+    const bakery = result.get("Bakery")!;
+    expect(bakery).toHaveLength(1);
+    expect(bakery[0]).toMatchObject({
+      displayName: "bread",
+      source: "custom",
+      isTicked: true,
+    });
+  });
+
+  it("does not merge custom items with recipe items of the same name", () => {
+    const list = {
+      shopping_list_recipes: [
+        {
+          id: "recipe-1",
+          shopping_list_items: [
+            {
+              id: "item-1",
+              is_ticked: false,
+              ingredient: {
+                name: "butter",
+                raw_text: "100g butter",
+                quantity: 100,
+                unit: "g",
+                aisle: "Dairy, Eggs & Chilled",
+              },
+            },
+          ],
+        },
+      ],
+      shopping_list_custom_items: [
+        {
+          id: "custom-1",
+          name: "butter",
+          aisle: "Dairy, Eggs & Chilled",
+          is_ticked: false,
+        },
+      ],
+    } as unknown as ShoppingListData;
+
+    const result = mergeItems(list);
+    const dairy = result.get("Dairy, Eggs & Chilled")!;
+
+    expect(dairy).toHaveLength(2);
+    expect(dairy.find((i) => i.source === "recipe")).toBeDefined();
+    expect(dairy.find((i) => i.source === "custom")).toBeDefined();
+  });
 });
 
 describe("aisleProgress", () => {
   it("counts ticked and total items", () => {
     const items = [
-      { displayName: "a", itemIds: ["1"], isTicked: true, quantities: [], recipeCount: 1, aisle: "Frozen" },
-      { displayName: "b", itemIds: ["2"], isTicked: false, quantities: [], recipeCount: 1, aisle: "Frozen" },
-      { displayName: "c", itemIds: ["3"], isTicked: true, quantities: [], recipeCount: 1, aisle: "Frozen" },
+      {
+        displayName: "a",
+        itemIds: ["1"],
+        isTicked: true,
+        quantities: [],
+        recipeCount: 1,
+        aisle: "Frozen",
+        source: "recipe" as const,
+      },
+      {
+        displayName: "b",
+        itemIds: ["2"],
+        isTicked: false,
+        quantities: [],
+        recipeCount: 1,
+        aisle: "Frozen",
+        source: "recipe" as const,
+      },
+      {
+        displayName: "c",
+        itemIds: ["3"],
+        isTicked: true,
+        quantities: [],
+        recipeCount: 1,
+        aisle: "Frozen",
+        source: "recipe" as const,
+      },
     ];
 
     expect(aisleProgress(items)).toEqual({ ticked: 2, total: 3 });
@@ -260,14 +364,38 @@ describe("totalProgress", () => {
       [
         "Frozen",
         [
-          { displayName: "a", itemIds: ["1"], isTicked: true, quantities: [], recipeCount: 1, aisle: "Frozen" },
-          { displayName: "b", itemIds: ["2"], isTicked: false, quantities: [], recipeCount: 1, aisle: "Frozen" },
+          {
+            displayName: "a",
+            itemIds: ["1"],
+            isTicked: true,
+            quantities: [],
+            recipeCount: 1,
+            aisle: "Frozen",
+            source: "recipe" as const,
+          },
+          {
+            displayName: "b",
+            itemIds: ["2"],
+            isTicked: false,
+            quantities: [],
+            recipeCount: 1,
+            aisle: "Frozen",
+            source: "recipe" as const,
+          },
         ],
       ],
       [
         "Bakery",
         [
-          { displayName: "c", itemIds: ["3"], isTicked: true, quantities: [], recipeCount: 1, aisle: "Bakery" },
+          {
+            displayName: "c",
+            itemIds: ["3"],
+            isTicked: true,
+            quantities: [],
+            recipeCount: 1,
+            aisle: "Bakery",
+            source: "recipe" as const,
+          },
         ],
       ],
     ]);

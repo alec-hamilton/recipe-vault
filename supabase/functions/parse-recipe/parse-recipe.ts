@@ -152,7 +152,11 @@ function flattenInstructions(items: unknown[]): string[] {
     if (typeof item === "string") {
       result.push(item);
     } else if (item && typeof item === "object" && hasKey(item, "@type")) {
-      if (item["@type"] === "HowToStep" && hasKey(item, "text") && typeof item.text === "string") {
+      if (
+        item["@type"] === "HowToStep" &&
+        hasKey(item, "text") &&
+        typeof item.text === "string"
+      ) {
         result.push(item.text);
       } else if (
         item["@type"] === "HowToSection" &&

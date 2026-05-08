@@ -8,6 +8,7 @@ export type MergedItem = {
   quantities: string[];
   recipeCount: number;
   aisle: string;
+  source: "recipe" | "custom";
 };
 
 type FlatItem = {
@@ -19,6 +20,18 @@ type FlatItem = {
   unit: string | null;
   aisle: string;
 };
+
+function flattenCustomItems(list: ShoppingListData): MergedItem[] {
+  return list.shopping_list_custom_items.map((item) => ({
+    displayName: item.name,
+    itemIds: [item.id],
+    isTicked: item.is_ticked,
+    quantities: [],
+    recipeCount: 0,
+    aisle: item.aisle,
+    source: "custom" as const,
+  }));
+}
 
 function flattenItems(list: ShoppingListData): FlatItem[] {
   const items: FlatItem[] = [];
@@ -62,9 +75,7 @@ function mergeQuantities(items: FlatItem[]): string[] {
   return result;
 }
 
-export function mergeItems(
-  list: ShoppingListData,
-): Map<string, MergedItem[]> {
+export function mergeItems(list: ShoppingListData): Map<string, MergedItem[]> {
   const flat = flattenItems(list);
 
   const groups = new Map<string, FlatItem[]>();
@@ -88,11 +99,18 @@ export function mergeItems(
       quantities: mergeQuantities(group),
       recipeCount: recipeIds.size,
       aisle: first.aisle,
+      source: "recipe",
     };
 
     const aisleItems = byAisle.get(merged.aisle) ?? [];
     aisleItems.push(merged);
     byAisle.set(merged.aisle, aisleItems);
+  }
+
+  for (const item of flattenCustomItems(list)) {
+    const aisleItems = byAisle.get(item.aisle) ?? [];
+    aisleItems.push(item);
+    byAisle.set(item.aisle, aisleItems);
   }
 
   const ordered = new Map<string, MergedItem[]>();
@@ -117,9 +135,10 @@ export function aisleProgress(items: MergedItem[]): {
   };
 }
 
-export function totalProgress(
-  grouped: Map<string, MergedItem[]>,
-): { ticked: number; total: number } {
+export function totalProgress(grouped: Map<string, MergedItem[]>): {
+  ticked: number;
+  total: number;
+} {
   let ticked = 0;
   let total = 0;
   for (const items of grouped.values()) {

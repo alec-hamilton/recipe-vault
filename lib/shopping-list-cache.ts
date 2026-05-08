@@ -9,11 +9,13 @@ export function optimisticUpdate(
 ): ShoppingListData | undefined {
   queryClient.cancelQueries({ queryKey: shoppingListKey });
 
-  const previous =
-    queryClient.getQueryData<ShoppingListData>(shoppingListKey);
+  const previous = queryClient.getQueryData<ShoppingListData>(shoppingListKey);
 
   if (previous) {
-    queryClient.setQueryData(shoppingListKey, updater(structuredClone(previous)));
+    queryClient.setQueryData(
+      shoppingListKey,
+      updater(structuredClone(previous)),
+    );
   }
 
   return previous;

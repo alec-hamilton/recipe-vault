@@ -6,6 +6,7 @@ export const AISLES = [
   "Tins, Cans & Packets",
   "Spices & Condiments",
   "Frozen",
+  "Household",
   "Other",
 ] as const;
 
