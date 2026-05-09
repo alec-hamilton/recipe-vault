@@ -31,6 +31,7 @@ const MAPPING = {
   checkmark: "check",
   "xmark.circle.fill": "cancel",
   "ellipsis.circle": "more-horiz",
+  "person.crop.circle": "account-circle",
 } as IconMapping;
 
 /**

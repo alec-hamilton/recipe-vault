@@ -1,20 +1,33 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import * as SplashScreen from "expo-splash-screen";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import "../global.css";
-import { useDevAuth } from "@/hooks/use-dev-auth";
+import { AuthProvider, useAuth } from "@/contexts/auth";
 import { queryClient, asyncStoragePersister } from "@/lib/query-client";
 import { shoppingListKey } from "@/lib/shopping-list-cache";
+import { SignInScreen } from "@/components/sign-in-screen";
+import { useEffect } from "react";
+
+SplashScreen.preventAutoHideAsync();
 
 export const unstable_settings = {
   anchor: "(tabs)",
 };
 
-export default function RootLayout() {
-  const { isReady } = useDevAuth();
+function AppContent() {
+  const { session, isLoading } = useAuth();
 
-  if (!isReady) return null;
+  useEffect(() => {
+    if (!isLoading) {
+      SplashScreen.hideAsync();
+    }
+  }, [isLoading]);
+
+  if (isLoading) return undefined;
+
+  if (!session) return <SignInScreen />;
 
   return (
     <PersistQueryClientProvider
@@ -40,5 +53,13 @@ export default function RootLayout() {
       </Stack>
       <StatusBar style="auto" />
     </PersistQueryClientProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }

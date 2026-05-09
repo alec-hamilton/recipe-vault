@@ -50,6 +50,12 @@
           "photosPermission": "$(PRODUCT_NAME) needs access to your photo library to select cookbook photos.",
           "cameraPermission": "$(PRODUCT_NAME) needs access to your camera to photograph cookbook pages."
         }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.1068783985814-ltnlkvcufo3prttbqb9dr0rtp3tcn6mm"
+        }
       ]
     ],
     "experiments": {
