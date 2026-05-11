@@ -1,11 +1,11 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { AISLES } from "../../../schemas/aisles.ts";
 import type {
   ParsedIngredient,
   ParsedRecipe,
 } from "../../../schemas/parsed-recipe.ts";
-import { AISLES } from "../../../schemas/aisles.ts";
 
 const ingredientSchema = z.object({
   ingredients: z.array(

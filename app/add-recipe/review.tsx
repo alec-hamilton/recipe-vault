@@ -1,7 +1,7 @@
-import { View, Text, Pressable } from "react-native";
 import { Redirect, useRouter } from "expo-router";
-import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { Pressable, Text, View } from "react-native";
 import { RecipeContent } from "@/components/recipe-content";
+import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
 import { useSaveRecipe } from "@/mutations/use-save-recipe";
 

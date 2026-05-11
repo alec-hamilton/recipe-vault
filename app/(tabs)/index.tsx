@@ -1,9 +1,9 @@
-import { StyledSafeAreaView } from "@/components/safe-area-view";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { useRecipes } from "@/queries/use-recipes";
-import { formatTime, totalTime } from "@/lib/format";
 import { useRouter } from "expo-router";
 import { FlatList, Image, Pressable, Text, View } from "react-native";
+import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { IconSymbol } from "@/components/ui/icon-symbol";
+import { formatTime, totalTime } from "@/lib/format";
+import { useRecipes } from "@/queries/use-recipes";
 
 export default function RecipesScreen() {
   const router = useRouter();

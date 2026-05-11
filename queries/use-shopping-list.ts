@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
 import { shoppingListKey } from "@/lib/shopping-list-cache";
+import { supabase } from "@/lib/supabase";
 
 export function useShoppingList() {
   return useQuery({

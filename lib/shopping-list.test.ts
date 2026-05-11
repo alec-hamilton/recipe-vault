@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { ShoppingListData } from "@/queries/use-shopping-list";
-import { mergeItems, aisleProgress, totalProgress } from "./shopping-list";
+import { aisleProgress, mergeItems, totalProgress } from "./shopping-list";
+
+function getAisle(result: ReturnType<typeof mergeItems>, aisle: string) {
+  const items = result.get(aisle);
+  if (items === undefined) throw new Error(`Aisle "${aisle}" not found`);
+  return items;
+}
 
 describe("mergeItems", () => {
   it("returns a single item from a single recipe", () => {
@@ -27,10 +33,10 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const items = result.get("Fresh Fruit, Veg & Flowers");
+    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
 
     expect(items).toHaveLength(1);
-    expect(items![0]).toMatchObject({
+    expect(items[0]).toMatchObject({
       displayName: "onion",
       quantities: ["1"],
       recipeCount: 1,
@@ -78,7 +84,7 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const items = result.get("Fresh Fruit, Veg & Flowers")!;
+    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
 
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({
@@ -124,7 +130,7 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const items = result.get("Spices & Condiments")!;
+    const items = getAisle(result, "Spices & Condiments");
 
     expect(items).toHaveLength(1);
     expect(items[0].quantities).toEqual(["3 tbsp"]);
@@ -165,7 +171,7 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const items = result.get("Dairy, Eggs & Chilled")!;
+    const items = getAisle(result, "Dairy, Eggs & Chilled");
 
     expect(items).toHaveLength(1);
     expect(items[0].quantities).toHaveLength(2);
@@ -213,7 +219,7 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const items = result.get("Spices & Condiments")!;
+    const items = getAisle(result, "Spices & Condiments");
 
     expect(items[0].isTicked).toBe(false);
   });
@@ -242,7 +248,7 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const items = result.get("Spices & Condiments")!;
+    const items = getAisle(result, "Spices & Condiments");
 
     expect(items[0].quantities).toEqual([]);
   });
@@ -263,7 +269,7 @@ describe("mergeItems", () => {
 
     const result = mergeItems(list);
 
-    const dairy = result.get("Dairy, Eggs & Chilled")!;
+    const dairy = getAisle(result, "Dairy, Eggs & Chilled");
     expect(dairy).toHaveLength(1);
     expect(dairy[0]).toMatchObject({
       displayName: "milk",
@@ -274,7 +280,7 @@ describe("mergeItems", () => {
       source: "custom",
     });
 
-    const bakery = result.get("Bakery")!;
+    const bakery = getAisle(result, "Bakery");
     expect(bakery).toHaveLength(1);
     expect(bakery[0]).toMatchObject({
       displayName: "bread",
@@ -314,7 +320,7 @@ describe("mergeItems", () => {
     } as unknown as ShoppingListData;
 
     const result = mergeItems(list);
-    const dairy = result.get("Dairy, Eggs & Chilled")!;
+    const dairy = getAisle(result, "Dairy, Eggs & Chilled");
 
     expect(dairy).toHaveLength(2);
     expect(dairy.find((i) => i.source === "recipe")).toBeDefined();

@@ -1,14 +1,14 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import * as SplashScreen from "expo-splash-screen";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import "react-native-reanimated";
 import "../global.css";
-import { AuthProvider, useAuth } from "@/contexts/auth";
-import { queryClient, asyncStoragePersister } from "@/lib/query-client";
-import { shoppingListKey } from "@/lib/shopping-list-cache";
-import { SignInScreen } from "@/components/sign-in-screen";
 import { useEffect } from "react";
+import { SignInScreen } from "@/components/sign-in-screen";
+import { AuthProvider, useAuth } from "@/contexts/auth";
+import { asyncStoragePersister, queryClient } from "@/lib/query-client";
+import { shoppingListKey } from "@/lib/shopping-list-cache";
 
 SplashScreen.preventAutoHideAsync();
 

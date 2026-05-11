@@ -1,12 +1,12 @@
-import { View, Text, Pressable, Alert, ActivityIndicator } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { RecipeContent } from "@/components/recipe-content";
-import { useRecipe } from "@/queries/use-recipe";
-import { useShoppingList } from "@/queries/use-shopping-list";
+import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useRecipeOnShoppingList } from "@/hooks/use-recipe-on-shopping-list";
 import { useAddRecipeToShoppingList } from "@/mutations/use-add-recipe-to-shopping-list";
+import { useRecipe } from "@/queries/use-recipe";
+import { useShoppingList } from "@/queries/use-shopping-list";
 
 export default function RecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

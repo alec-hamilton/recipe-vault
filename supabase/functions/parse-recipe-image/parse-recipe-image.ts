@@ -1,8 +1,8 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import type { ParsedRecipe } from "../../../schemas/parsed-recipe.ts";
 import { AISLES } from "../../../schemas/aisles.ts";
+import type { ParsedRecipe } from "../../../schemas/parsed-recipe.ts";
 
 const recipeExtractionSchema = z.object({
   title: z.string(),

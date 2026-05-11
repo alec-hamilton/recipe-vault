@@ -1,23 +1,23 @@
 import { useMemo, useState } from "react";
 import { Alert, SectionList, Text, TextInput, View } from "react-native";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
-import { EmptyState } from "@/components/shopping-list/empty-state";
-import { ProgressBar } from "@/components/shopping-list/progress-bar";
-import { RecipeChips } from "@/components/shopping-list/recipe-chips";
 import { AisleSectionHeader } from "@/components/shopping-list/aisle-section";
+import { EmptyState } from "@/components/shopping-list/empty-state";
 import { ItemRow } from "@/components/shopping-list/item-row";
 import { ListMenu } from "@/components/shopping-list/list-menu";
-import { useShoppingList } from "@/queries/use-shopping-list";
-import { useRemoveRecipeFromShoppingList } from "@/mutations/use-remove-recipe-from-shopping-list";
-import { useToggleShoppingListItem } from "@/mutations/use-toggle-shopping-list-item";
-import { useClearShoppingList } from "@/mutations/use-clear-shopping-list";
-import { useAddCustomItem } from "@/mutations/use-add-custom-item";
-import { AISLES } from "@/schemas/aisles";
+import { ProgressBar } from "@/components/shopping-list/progress-bar";
+import { RecipeChips } from "@/components/shopping-list/recipe-chips";
 import {
+  type MergedItem,
   mergeItems,
   totalProgress,
-  type MergedItem,
 } from "@/lib/shopping-list";
+import { useAddCustomItem } from "@/mutations/use-add-custom-item";
+import { useClearShoppingList } from "@/mutations/use-clear-shopping-list";
+import { useRemoveRecipeFromShoppingList } from "@/mutations/use-remove-recipe-from-shopping-list";
+import { useToggleShoppingListItem } from "@/mutations/use-toggle-shopping-list-item";
+import { useShoppingList } from "@/queries/use-shopping-list";
+import { AISLES } from "@/schemas/aisles";
 
 export default function ShoppingListScreen() {
   const { data: shoppingList } = useShoppingList();

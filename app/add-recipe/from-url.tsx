@@ -1,15 +1,15 @@
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  View,
+  ActivityIndicator,
+  Pressable,
   Text,
   TextInput,
-  Pressable,
-  ActivityIndicator,
+  View,
 } from "react-native";
-import { useRouter } from "expo-router";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
-import { useParseRecipe } from "@/mutations/use-parse-recipe";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
+import { useParseRecipe } from "@/mutations/use-parse-recipe";
 
 export default function FromUrlScreen() {
   const router = useRouter();

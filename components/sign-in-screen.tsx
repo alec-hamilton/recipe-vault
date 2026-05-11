@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
-import { signInWithGoogle } from "@/lib/auth";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { signInWithGoogle } from "@/lib/auth";
 
 export function SignInScreen() {
   const [isSigningIn, setIsSigningIn] = useState(false);

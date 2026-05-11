@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
-import { queryClient } from "@/lib/query-client";
 import type { Session } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState } from "react";
+import { queryClient } from "@/lib/query-client";
+import { supabase } from "@/lib/supabase";
 
 type AuthContextValue = {
   session: Session | undefined;

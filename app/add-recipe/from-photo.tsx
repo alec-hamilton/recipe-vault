@@ -1,8 +1,5 @@
-import { StyledSafeAreaView } from "@/components/safe-area-view";
-import { IconSymbol } from "@/components/ui/icon-symbol";
-import { useParseRecipeImage } from "@/mutations/use-parse-recipe-image";
-import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
+import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
@@ -13,7 +10,10 @@ import {
   Text,
   View,
 } from "react-native";
+import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
+import { useParseRecipeImage } from "@/mutations/use-parse-recipe-image";
 
 type SelectedImage = {
   uri: string;

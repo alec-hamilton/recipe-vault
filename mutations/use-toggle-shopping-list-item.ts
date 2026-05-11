@@ -1,11 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
-import type { ShoppingListData } from "@/queries/use-shopping-list";
 import {
+  invalidate,
   optimisticUpdate,
   rollback,
-  invalidate,
 } from "@/lib/shopping-list-cache";
+import { supabase } from "@/lib/supabase";
+import type { ShoppingListData } from "@/queries/use-shopping-list";
 
 function applyRecipeToggle(
   data: ShoppingListData,

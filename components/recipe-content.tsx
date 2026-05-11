@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { View, Text, ScrollView, Image, Pressable } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { formatTime, totalTime } from "@/lib/format";
-import type { Tables } from "@/types/supabase";
 import type { ParsedRecipe } from "@/schemas/parsed-recipe";
+import type { Tables } from "@/types/supabase";
 
 type Ingredient = Tables<"ingredients"> | ParsedRecipe["ingredients"][number];
 type Step = Tables<"steps"> | ParsedRecipe["steps"][number];
@@ -172,9 +172,7 @@ function TabButton({
           {count}
         </Text>
       </Text>
-      {active ? (
-        <View className="mt-1 h-0.5 rounded-full bg-zinc-900" />
-      ) : null}
+      {active ? <View className="mt-1 h-0.5 rounded-full bg-zinc-900" /> : null}
     </Pressable>
   );
 }
