@@ -25,7 +25,7 @@ function AppContent() {
     }
   }, [isLoading]);
 
-  if (isLoading) return undefined;
+  if (isLoading) return null;
 
   if (!session) return <SignInScreen />;
 

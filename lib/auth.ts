@@ -17,9 +17,13 @@ export async function signInWithGoogle() {
     throw new Error("Google sign-in was not successful");
   }
 
+  if (!response.data.idToken) {
+    throw new Error("Google sign-in did not return an ID token");
+  }
+
   const { error } = await supabase.auth.signInWithIdToken({
     provider: "google",
-    token: response.data.idToken!,
+    token: response.data.idToken,
   });
 
   if (error) throw error;

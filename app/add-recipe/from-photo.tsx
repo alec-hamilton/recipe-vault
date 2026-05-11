@@ -141,7 +141,7 @@ export default function FromPhotoScreen() {
               </View>
             ))}
           </ScrollView>
-        ) : undefined}
+        ) : null}
 
         {canAddMore ? (
           <View className="flex-row gap-3">
@@ -164,7 +164,7 @@ export default function FromPhotoScreen() {
               </Text>
             </Pressable>
           </View>
-        ) : undefined}
+        ) : null}
 
         <Pressable
           onPress={handleParse}
@@ -184,7 +184,7 @@ export default function FromPhotoScreen() {
           <Text className="mt-3 text-sm text-red-600">
             {parseError.message}
           </Text>
-        ) : undefined}
+        ) : null}
       </View>
     </StyledSafeAreaView>
   );

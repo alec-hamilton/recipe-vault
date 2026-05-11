@@ -42,7 +42,7 @@ export default function ReviewScreen() {
         <Text className="px-5 pt-2 text-sm text-red-600">
           {saveError.message}
         </Text>
-      ) : undefined}
+      ) : null}
 
       <RecipeContent
         title={recipe.title}

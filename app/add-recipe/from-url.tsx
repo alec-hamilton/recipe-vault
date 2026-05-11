@@ -87,7 +87,7 @@ export default function FromUrlScreen() {
           <Text className="mt-3 text-sm text-red-600">
             {parseError.message}
           </Text>
-        ) : undefined}
+        ) : null}
       </View>
     </StyledSafeAreaView>
   );

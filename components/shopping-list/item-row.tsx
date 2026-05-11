@@ -31,7 +31,7 @@ export function ItemRow({
       >
         {item.isTicked ? (
           <IconSymbol name="checkmark" size={14} color="#ffffff" />
-        ) : undefined}
+        ) : null}
       </View>
 
       <View className="ml-3 flex-1">
@@ -46,7 +46,7 @@ export function ItemRow({
           <Text className="text-xs text-zinc-400">
             for {item.recipeCount} recipes
           </Text>
-        ) : undefined}
+        ) : null}
       </View>
 
       {quantityText ? (
@@ -57,7 +57,7 @@ export function ItemRow({
         >
           {quantityText}
         </Text>
-      ) : undefined}
+      ) : null}
     </Pressable>
   );
 }

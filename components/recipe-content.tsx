@@ -53,16 +53,16 @@ export function RecipeContent({
                   {source_name}
                 </Text>
               </View>
-            ) : undefined}
+            ) : null}
           </View>
-        ) : undefined}
+        ) : null}
 
         <View className="px-5 pt-5">
           {source_name ? (
             <Text className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
               {source_name}
             </Text>
-          ) : undefined}
+          ) : null}
 
           <Text className="mt-1 text-2xl font-bold text-zinc-900">{title}</Text>
 
@@ -70,15 +70,15 @@ export function RecipeContent({
             <Text className="mt-2 text-base italic text-zinc-500">
               &ldquo;{description}&rdquo;
             </Text>
-          ) : undefined}
+          ) : null}
 
           <View className="mt-4 flex-row rounded-xl bg-zinc-100">
             {totalMinutes ? (
               <StatCell label="Time" value={formatTime(totalMinutes)} />
-            ) : undefined}
+            ) : null}
             {servings ? (
               <StatCell label="Serves" value={String(servings)} />
-            ) : undefined}
+            ) : null}
             <StatCell label="Items" value={String(ingredients.length)} />
           </View>
 
@@ -110,13 +110,13 @@ export function RecipeContent({
                         <Text className="text-zinc-400">
                           , {ing.preparation}
                         </Text>
-                      ) : undefined}
+                      ) : null}
                     </Text>
                     {ing.quantity || ing.unit ? (
                       <Text className="ml-4 text-base text-zinc-500">
                         {[ing.quantity, ing.unit].filter(Boolean).join(" ")}
                       </Text>
-                    ) : undefined}
+                    ) : null}
                   </View>
                 ))
               : steps.map((step) => (
@@ -174,7 +174,7 @@ function TabButton({
       </Text>
       {active ? (
         <View className="mt-1 h-0.5 rounded-full bg-zinc-900" />
-      ) : undefined}
+      ) : null}
     </Pressable>
   );
 }

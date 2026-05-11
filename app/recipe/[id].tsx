@@ -108,7 +108,7 @@ export default function RecipeScreen() {
             <IconSymbol name="chevron.left" size={20} color="#18181b" />
           </Pressable>
         </View>
-      ) : undefined}
+      ) : null}
 
       <RecipeContent
         title={recipe.title}
@@ -170,7 +170,7 @@ export default function RecipeScreen() {
             <IconSymbol name="chevron.left" size={20} color="#18181b" />
           </Pressable>
         </View>
-      ) : undefined}
+      ) : null}
     </Container>
   );
 }

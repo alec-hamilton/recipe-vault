@@ -68,7 +68,7 @@ export default function RecipesScreen() {
                       className="h-full w-full"
                       resizeMode="cover"
                     />
-                  ) : undefined}
+                  ) : null}
                   {totalMinutes && (
                     <View className="absolute bottom-1 left-1 rounded bg-zinc-900/80 px-1 py-0.5">
                       <Text className="text-[10px] font-medium text-white">
@@ -94,7 +94,7 @@ export default function RecipesScreen() {
                         {subtitle}
                       </Text>
                     </View>
-                  ) : undefined}
+                  ) : null}
                 </View>
               </Pressable>
             );
