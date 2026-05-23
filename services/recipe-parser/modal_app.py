@@ -11,6 +11,7 @@ image = (
 
 @app.function(
     image=image,
+    min_containers=1,
     secrets=[
         modal.Secret.from_name("supabase"),
         modal.Secret.from_name("anthropic"),

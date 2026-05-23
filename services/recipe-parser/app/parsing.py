@@ -76,14 +76,14 @@ def _check_redirect(response: httpx.Response) -> None:
 def _html_sources(webview_html: str, url: str):
     try:
         validate_url(url)
-        response = httpx.get(
-            url,
+        with httpx.Client(
             follow_redirects=True,
             timeout=10,
             headers={"User-Agent": "Mozilla/5.0 (compatible; RecipeParser/1.0)"},
             event_hooks={"response": [_check_redirect]},
-        )
-        response.raise_for_status()
+        ) as client:
+            response = client.get(url)
+            response.raise_for_status()
         log.info("Server fetch succeeded for %s (%d bytes)", url, len(response.text))
         yield "server-fetch", response.text
     except SSRFError as e:
@@ -97,7 +97,11 @@ def _html_sources(webview_html: str, url: str):
 def build_recipe_from_scraper(scraper, url: str) -> ParsedRecipe:
     ingredients = []
     position = 0
-    for group_position, group in enumerate(scraper.ingredient_groups()):
+    try:
+        groups = scraper.ingredient_groups()
+    except Exception:
+        groups = [type("G", (), {"purpose": None, "ingredients": scraper.ingredients()})()]
+    for group_position, group in enumerate(groups):
         group_name = group.purpose
         for raw in group.ingredients:
             ing = map_ingredient(raw, position, group_name, group_position)
