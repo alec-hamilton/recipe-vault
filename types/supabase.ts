@@ -34,38 +34,97 @@ export type Database = {
   };
   public: {
     Tables: {
+      ingredient_amounts: {
+        Row: {
+          id: string;
+          ingredient_id: string;
+          is_approximate: boolean;
+          is_range: boolean;
+          position: number;
+          quantity: number;
+          quantity_max: number | null;
+          unit: string | null;
+        };
+        Insert: {
+          id?: string;
+          ingredient_id: string;
+          is_approximate?: boolean;
+          is_range?: boolean;
+          position: number;
+          quantity: number;
+          quantity_max?: number | null;
+          unit?: string | null;
+        };
+        Update: {
+          id?: string;
+          ingredient_id?: string;
+          is_approximate?: boolean;
+          is_range?: boolean;
+          position?: number;
+          quantity?: number;
+          quantity_max?: number | null;
+          unit?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ingredient_amounts_ingredient_id_fkey";
+            columns: ["ingredient_id"];
+            isOneToOne: false;
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ingredients: {
         Row: {
           aisle: string;
+          comment: string | null;
+          group_name: string | null;
+          group_position: number | null;
           id: string;
           name: string | null;
           position: number;
           preparation: string | null;
+          purpose: string | null;
           quantity: number | null;
+          quantity_max: number | null;
           raw_text: string;
           recipe_id: string;
+          size: string | null;
           unit: string | null;
         };
         Insert: {
           aisle?: string;
+          comment?: string | null;
+          group_name?: string | null;
+          group_position?: number | null;
           id?: string;
           name?: string | null;
           position: number;
           preparation?: string | null;
+          purpose?: string | null;
           quantity?: number | null;
+          quantity_max?: number | null;
           raw_text: string;
           recipe_id: string;
+          size?: string | null;
           unit?: string | null;
         };
         Update: {
           aisle?: string;
+          comment?: string | null;
+          group_name?: string | null;
+          group_position?: number | null;
           id?: string;
           name?: string | null;
           position?: number;
           preparation?: string | null;
+          purpose?: string | null;
           quantity?: number | null;
+          quantity_max?: number | null;
           raw_text?: string;
           recipe_id?: string;
+          size?: string | null;
           unit?: string | null;
         };
         Relationships: [

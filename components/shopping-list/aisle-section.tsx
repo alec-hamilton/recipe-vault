@@ -1,12 +1,12 @@
 import { Text, View } from "react-native";
-import { aisleProgress, type MergedItem } from "@/lib/shopping-list";
+import { aisleProgress, type ShoppingItem } from "@/lib/shopping-list";
 
 export function AisleSectionHeader({
   aisle,
   items,
 }: {
   aisle: string;
-  items: MergedItem[];
+  items: ShoppingItem[];
 }) {
   const { ticked, total } = aisleProgress(items);
 

@@ -1,19 +1,27 @@
 import { describe, expect, it } from "vitest";
 import type { ShoppingListData } from "@/queries/use-shopping-list";
-import { aisleProgress, mergeItems, totalProgress } from "./shopping-list";
+import {
+  aisleProgress,
+  buildShoppingItems,
+  totalProgress,
+} from "./shopping-list";
 
-function getAisle(result: ReturnType<typeof mergeItems>, aisle: string) {
+function getAisle(
+  result: ReturnType<typeof buildShoppingItems>,
+  aisle: string,
+) {
   const items = result.get(aisle);
   if (items === undefined) throw new Error(`Aisle "${aisle}" not found`);
   return items;
 }
 
-describe("mergeItems", () => {
+describe("buildShoppingItems", () => {
   it("returns a single item from a single recipe", () => {
     const list = {
       shopping_list_recipes: [
         {
           id: "recipe-1",
+          recipe_id: "r1",
           shopping_list_items: [
             {
               id: "item-1",
@@ -22,6 +30,7 @@ describe("mergeItems", () => {
                 name: "onion",
                 raw_text: "1 onion",
                 quantity: 1,
+                quantity_max: null,
                 unit: null,
                 aisle: "Fresh Fruit, Veg & Flowers",
               },
@@ -32,23 +41,23 @@ describe("mergeItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
+    const result = buildShoppingItems(list);
     const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
 
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({
       displayName: "onion",
-      quantities: ["1"],
-      recipeCount: 1,
+      quantity: "1",
       isTicked: false,
     });
   });
 
-  it("merges same-name items across recipes and sums quantities", () => {
+  it("keeps same-name items as separate rows", () => {
     const list = {
       shopping_list_recipes: [
         {
           id: "recipe-1",
+          recipe_id: "r1",
           shopping_list_items: [
             {
               id: "item-1",
@@ -57,7 +66,8 @@ describe("mergeItems", () => {
                 name: "garlic",
                 raw_text: "2 cloves garlic",
                 quantity: 2,
-                unit: "cloves",
+                quantity_max: null,
+                unit: "clove",
                 aisle: "Fresh Fruit, Veg & Flowers",
               },
             },
@@ -65,6 +75,7 @@ describe("mergeItems", () => {
         },
         {
           id: "recipe-2",
+          recipe_id: "r2",
           shopping_list_items: [
             {
               id: "item-2",
@@ -73,7 +84,8 @@ describe("mergeItems", () => {
                 name: "garlic",
                 raw_text: "3 cloves garlic",
                 quantity: 3,
-                unit: "cloves",
+                quantity_max: null,
+                unit: "clove",
                 aisle: "Fresh Fruit, Veg & Flowers",
               },
             },
@@ -83,83 +95,27 @@ describe("mergeItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
+    const result = buildShoppingItems(list);
     const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
 
-    expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({
-      displayName: "garlic",
-      quantities: ["5 cloves"],
-      recipeCount: 2,
-      itemIds: ["item-1", "item-2"],
-    });
+    expect(items).toHaveLength(2);
   });
 
-  it("merges items case-insensitively", () => {
+  it("formats quantity with unit", () => {
     const list = {
       shopping_list_recipes: [
         {
           id: "recipe-1",
-          shopping_list_items: [
-            {
-              id: "item-1",
-              is_ticked: false,
-              ingredient: {
-                name: "Olive Oil",
-                raw_text: "1 tbsp Olive Oil",
-                quantity: 1,
-                unit: "tbsp",
-                aisle: "Spices & Condiments",
-              },
-            },
-            {
-              id: "item-2",
-              is_ticked: false,
-              ingredient: {
-                name: "olive oil",
-                raw_text: "2 tbsp olive oil",
-                quantity: 2,
-                unit: "tbsp",
-                aisle: "Spices & Condiments",
-              },
-            },
-          ],
-        },
-      ],
-      shopping_list_custom_items: [],
-    } as unknown as ShoppingListData;
-
-    const result = mergeItems(list);
-    const items = getAisle(result, "Spices & Condiments");
-
-    expect(items).toHaveLength(1);
-    expect(items[0].quantities).toEqual(["3 tbsp"]);
-  });
-
-  it("keeps quantities with different units separate", () => {
-    const list = {
-      shopping_list_recipes: [
-        {
-          id: "recipe-1",
+          recipe_id: "r1",
           shopping_list_items: [
             {
               id: "item-1",
               is_ticked: false,
               ingredient: {
                 name: "butter",
-                raw_text: "2 tbsp butter",
-                quantity: 2,
-                unit: "tbsp",
-                aisle: "Dairy, Eggs & Chilled",
-              },
-            },
-            {
-              id: "item-2",
-              is_ticked: false,
-              ingredient: {
-                name: "butter",
-                raw_text: "100 g butter",
+                raw_text: "100g butter",
                 quantity: 100,
+                quantity_max: null,
                 unit: "g",
                 aisle: "Dairy, Eggs & Chilled",
               },
@@ -170,46 +126,29 @@ describe("mergeItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
+    const result = buildShoppingItems(list);
     const items = getAisle(result, "Dairy, Eggs & Chilled");
 
-    expect(items).toHaveLength(1);
-    expect(items[0].quantities).toHaveLength(2);
-    expect(items[0].quantities).toContain("2 tbsp");
-    expect(items[0].quantities).toContain("100 g");
+    expect(items[0].quantity).toBe("100 g");
   });
 
-  it("is only ticked when every constituent item is ticked", () => {
+  it("formats quantity ranges", () => {
     const list = {
       shopping_list_recipes: [
         {
           id: "recipe-1",
+          recipe_id: "r1",
           shopping_list_items: [
             {
               id: "item-1",
-              is_ticked: true,
-              ingredient: {
-                name: "salt",
-                raw_text: "salt",
-                quantity: null,
-                unit: null,
-                aisle: "Spices & Condiments",
-              },
-            },
-          ],
-        },
-        {
-          id: "recipe-2",
-          shopping_list_items: [
-            {
-              id: "item-2",
               is_ticked: false,
               ingredient: {
-                name: "salt",
-                raw_text: "salt",
-                quantity: null,
-                unit: null,
-                aisle: "Spices & Condiments",
+                name: "garlic",
+                raw_text: "2-3 cloves garlic",
+                quantity: 2,
+                quantity_max: 3,
+                unit: "clove",
+                aisle: "Fresh Fruit, Veg & Flowers",
               },
             },
           ],
@@ -218,17 +157,18 @@ describe("mergeItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
-    const items = getAisle(result, "Spices & Condiments");
+    const result = buildShoppingItems(list);
+    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
 
-    expect(items[0].isTicked).toBe(false);
+    expect(items[0].quantity).toBe("2–3 cloves");
   });
 
-  it("omits quantities when items have no quantity", () => {
+  it("leaves quantity empty when item has no quantity", () => {
     const list = {
       shopping_list_recipes: [
         {
           id: "recipe-1",
+          recipe_id: "r1",
           shopping_list_items: [
             {
               id: "item-1",
@@ -237,6 +177,7 @@ describe("mergeItems", () => {
                 name: "salt",
                 raw_text: "salt to taste",
                 quantity: null,
+                quantity_max: null,
                 unit: null,
                 aisle: "Spices & Condiments",
               },
@@ -247,10 +188,10 @@ describe("mergeItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
+    const result = buildShoppingItems(list);
     const items = getAisle(result, "Spices & Condiments");
 
-    expect(items[0].quantities).toEqual([]);
+    expect(items[0].quantity).toBe("");
   });
 
   it("includes custom items in the correct aisle", () => {
@@ -267,16 +208,15 @@ describe("mergeItems", () => {
       ],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
+    const result = buildShoppingItems(list);
 
     const dairy = getAisle(result, "Dairy, Eggs & Chilled");
     expect(dairy).toHaveLength(1);
     expect(dairy[0]).toMatchObject({
       displayName: "milk",
-      itemIds: ["custom-1"],
+      itemId: "custom-1",
       isTicked: false,
-      quantities: [],
-      recipeCount: 0,
+      quantity: "",
       source: "custom",
     });
 
@@ -289,42 +229,48 @@ describe("mergeItems", () => {
     });
   });
 
-  it("does not merge custom items with recipe items of the same name", () => {
+  it("sorts items alphabetically within an aisle", () => {
     const list = {
       shopping_list_recipes: [
         {
           id: "recipe-1",
+          recipe_id: "r1",
           shopping_list_items: [
             {
               id: "item-1",
               is_ticked: false,
               ingredient: {
-                name: "butter",
-                raw_text: "100g butter",
-                quantity: 100,
-                unit: "g",
-                aisle: "Dairy, Eggs & Chilled",
+                name: "tomato",
+                raw_text: "tomato",
+                quantity: null,
+                quantity_max: null,
+                unit: null,
+                aisle: "Fresh Fruit, Veg & Flowers",
+              },
+            },
+            {
+              id: "item-2",
+              is_ticked: false,
+              ingredient: {
+                name: "avocado",
+                raw_text: "avocado",
+                quantity: null,
+                quantity_max: null,
+                unit: null,
+                aisle: "Fresh Fruit, Veg & Flowers",
               },
             },
           ],
         },
       ],
-      shopping_list_custom_items: [
-        {
-          id: "custom-1",
-          name: "butter",
-          aisle: "Dairy, Eggs & Chilled",
-          is_ticked: false,
-        },
-      ],
+      shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = mergeItems(list);
-    const dairy = getAisle(result, "Dairy, Eggs & Chilled");
+    const result = buildShoppingItems(list);
+    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
 
-    expect(dairy).toHaveLength(2);
-    expect(dairy.find((i) => i.source === "recipe")).toBeDefined();
-    expect(dairy.find((i) => i.source === "custom")).toBeDefined();
+    expect(items[0].displayName).toBe("avocado");
+    expect(items[1].displayName).toBe("tomato");
   });
 });
 
@@ -333,28 +279,25 @@ describe("aisleProgress", () => {
     const items = [
       {
         displayName: "a",
-        itemIds: ["1"],
+        itemId: "1",
         isTicked: true,
-        quantities: [],
-        recipeCount: 1,
+        quantity: "",
         aisle: "Frozen",
         source: "recipe" as const,
       },
       {
         displayName: "b",
-        itemIds: ["2"],
+        itemId: "2",
         isTicked: false,
-        quantities: [],
-        recipeCount: 1,
+        quantity: "",
         aisle: "Frozen",
         source: "recipe" as const,
       },
       {
         displayName: "c",
-        itemIds: ["3"],
+        itemId: "3",
         isTicked: true,
-        quantities: [],
-        recipeCount: 1,
+        quantity: "",
         aisle: "Frozen",
         source: "recipe" as const,
       },
@@ -372,19 +315,17 @@ describe("totalProgress", () => {
         [
           {
             displayName: "a",
-            itemIds: ["1"],
+            itemId: "1",
             isTicked: true,
-            quantities: [],
-            recipeCount: 1,
+            quantity: "",
             aisle: "Frozen",
             source: "recipe" as const,
           },
           {
             displayName: "b",
-            itemIds: ["2"],
+            itemId: "2",
             isTicked: false,
-            quantities: [],
-            recipeCount: 1,
+            quantity: "",
             aisle: "Frozen",
             source: "recipe" as const,
           },
@@ -395,10 +336,9 @@ describe("totalProgress", () => {
         [
           {
             displayName: "c",
-            itemIds: ["3"],
+            itemId: "3",
             isTicked: true,
-            quantities: [],
-            recipeCount: 1,
+            quantity: "",
             aisle: "Bakery",
             source: "recipe" as const,
           },

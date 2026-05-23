@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
-import { formatTime, totalTime } from "@/lib/format";
+import { formatTime, pluralizeUnit, totalTime } from "@/lib/format";
 import type { ParsedRecipe } from "@/schemas/parsed-recipe";
 import type { Tables } from "@/types/supabase";
 
@@ -99,24 +99,21 @@ export function RecipeContent({
 
           <View className="pb-32 pt-2">
             {activeTab === "ingredients"
-              ? ingredients.map((ing) => (
-                  <View
-                    key={ing.position}
-                    className="flex-row items-center justify-between border-b border-zinc-100 py-3"
-                  >
-                    <Text className="flex-1 text-base text-zinc-900">
-                      {ing.name ?? ing.raw_text}
-                      {ing.preparation ? (
-                        <Text className="text-zinc-400">
-                          , {ing.preparation}
-                        </Text>
-                      ) : null}
-                    </Text>
-                    {ing.quantity || ing.unit ? (
-                      <Text className="ml-4 text-base text-zinc-500">
-                        {[ing.quantity, ing.unit].filter(Boolean).join(" ")}
+              ? groupIngredients(ingredients).map((group) => (
+                  <View key={group.name ?? "__ungrouped"}>
+                    {group.name ? (
+                      <Text className="pb-1 pt-4 text-sm font-bold uppercase tracking-wide text-zinc-500">
+                        {group.name}
                       </Text>
                     ) : null}
+                    {group.items.map((ing) => (
+                      <View
+                        key={ing.position}
+                        className="border-b border-zinc-100 py-3"
+                      >
+                        <IngredientText ingredient={ing} />
+                      </View>
+                    ))}
                   </View>
                 ))
               : steps.map((step) => (
@@ -137,6 +134,62 @@ export function RecipeContent({
 
       {children}
     </View>
+  );
+}
+
+function groupIngredients(
+  ingredients: Ingredient[],
+): { name: string | null; items: Ingredient[] }[] {
+  const groups: { name: string | null; items: Ingredient[] }[] = [];
+  let current: (typeof groups)[number] | undefined;
+
+  for (const ing of ingredients) {
+    const name = "group_name" in ing ? (ing.group_name ?? null) : null;
+    if (!current || current.name !== name) {
+      current = { name, items: [] };
+      groups.push(current);
+    }
+    current.items.push(ing);
+  }
+
+  return groups;
+}
+
+function formatIngredientQty(ing: Ingredient): {
+  qty?: string;
+  unit?: string;
+} {
+  const quantity = ing.quantity;
+  if (quantity == null) return { unit: ing.unit ?? undefined };
+
+  const max =
+    "quantity_max" in ing ? (ing.quantity_max as number | null) : undefined;
+  const qty = max != null ? `${quantity}–${max}` : String(quantity);
+  const unit = ing.unit ? pluralizeUnit(ing.unit, quantity, max) : undefined;
+  return { qty, unit };
+}
+
+function IngredientText({ ingredient: ing }: { ingredient: Ingredient }) {
+  const { qty, unit } = formatIngredientQty(ing);
+  const bold = [qty, "size" in ing ? ing.size : undefined, unit]
+    .filter(Boolean)
+    .join(" ");
+  const rest = [
+    ing.name,
+    ing.preparation,
+    "comment" in ing ? ing.comment : undefined,
+    "purpose" in ing ? ing.purpose : undefined,
+  ].filter(Boolean);
+
+  if (!bold && !rest.length) {
+    return <Text className="text-base text-zinc-900">{ing.raw_text}</Text>;
+  }
+
+  return (
+    <Text className="text-base text-zinc-900">
+      {bold ? <Text className="font-semibold">{bold}</Text> : null}
+      {rest.length > 0 ? (bold ? " " : "") + rest.join(", ") : ""}
+    </Text>
   );
 }
 

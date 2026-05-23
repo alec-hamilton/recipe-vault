@@ -1,20 +1,39 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Keyboard,
+  Platform,
   Pressable,
   Text,
   TextInput,
   View,
 } from "react-native";
-import { StyledSafeAreaView } from "@/components/safe-area-view";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { WebViewMessageEvent } from "react-native-webview";
+import { WebView, type WebViewNavigation } from "react-native-webview";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
 import { useParseRecipe } from "@/mutations/use-parse-recipe";
 
+function ensureHttps(input: string) {
+  const trimmed = input.trim();
+  if (/^http:\/\//i.test(trimmed)) return trimmed.replace(/^http:/i, "https:");
+  if (/^https:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export default function FromUrlScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { setRecipe } = useParsedRecipe();
-  const [url, setUrl] = useState("");
+  const webViewRef = useRef<WebView>(null);
+
+  const [currentUrl, setCurrentUrl] = useState("https://www.google.com");
+  const [addressBarText, setAddressBarText] = useState("google.com");
+  const [isEditing, setIsEditing] = useState(false);
+  const [extractingHtml, setExtractingHtml] = useState(false);
+
   const {
     mutate: parse,
     isPending: isParsing,
@@ -22,73 +41,140 @@ export default function FromUrlScreen() {
     reset: resetParse,
   } = useParseRecipe();
 
-  const canParse = url.trim().length > 0 && !isParsing;
+  const onNavigationStateChange = useCallback(
+    (nav: WebViewNavigation) => {
+      if (nav.url) {
+        setCurrentUrl(nav.url);
+        if (!isEditing) {
+          setAddressBarText(nav.url.replace(/^https?:\/\/(www\.)?/, ""));
+        }
+      }
+    },
+    [isEditing],
+  );
 
-  function handleUrlChange(text: string) {
-    setUrl(text);
+  function handleAddressSubmit() {
+    const url = ensureHttps(addressBarText);
+    setCurrentUrl(url);
+    webViewRef.current?.injectJavaScript(
+      `window.location.href = ${JSON.stringify(url)}; true;`,
+    );
+    setIsEditing(false);
+    Keyboard.dismiss();
+  }
+
+  function handleSave() {
     resetParse();
+    setExtractingHtml(true);
+    webViewRef.current?.injectJavaScript(
+      `window.ReactNativeWebView.postMessage(JSON.stringify({ type: "recipe-html", html: document.documentElement.outerHTML })); true;`,
+    );
   }
 
-  function handleParse() {
-    parse(url.trim(), {
-      onSuccess: (data) => {
-        setRecipe(data);
-        router.push("/add-recipe/review");
-      },
-    });
+  function onMessage(event: WebViewMessageEvent) {
+    try {
+      const message = JSON.parse(event.nativeEvent.data);
+      if (message.type !== "recipe-html") return;
+
+      setExtractingHtml(false);
+      parse(
+        { url: currentUrl, html: message.html },
+        {
+          onSuccess: (data) => {
+            setRecipe(data);
+            router.push("/add-recipe/review");
+          },
+        },
+      );
+    } catch {
+      // ignore non-JSON messages from pages
+    }
   }
+
+  const isBusy = extractingHtml || isParsing;
 
   return (
-    <StyledSafeAreaView className="flex-1 bg-stone-50">
-      <View className="flex-row items-center justify-between px-5 pt-2">
-        <Pressable onPress={() => router.back()}>
-          <Text className="text-base text-violet-600">Cancel</Text>
-        </Pressable>
-      </View>
+    <View className="flex-1 bg-stone-50">
+      {/* Header */}
+      <View
+        style={{ paddingTop: insets.top }}
+        className="bg-white border-b border-zinc-200"
+      >
+        <View className="flex-row items-center gap-2 px-3 pb-2 pt-1">
+          <Pressable onPress={() => router.back()} className="p-1">
+            <IconSymbol name="chevron.left" size={22} color="#7c3aed" />
+          </Pressable>
 
-      <View className="px-5 pt-4">
-        <Text className="text-3xl font-bold text-zinc-900">From URL</Text>
-      </View>
+          <View className="flex-1 flex-row items-center rounded-lg bg-zinc-100 px-3 py-2">
+            <TextInput
+              value={addressBarText}
+              onChangeText={setAddressBarText}
+              onFocus={() => {
+                setIsEditing(true);
+                setAddressBarText(currentUrl);
+              }}
+              onBlur={() => setIsEditing(false)}
+              onSubmitEditing={handleAddressSubmit}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              returnKeyType="go"
+              selectTextOnFocus
+              className="flex-1 text-sm text-zinc-900"
+              style={Platform.OS === "ios" ? { paddingVertical: 0 } : undefined}
+            />
+          </View>
 
-      <View className="mt-5 px-5">
-        <View className="rounded-2xl bg-white p-4">
-          <Text className="text-xs font-medium uppercase tracking-wide text-zinc-400">
-            URL
-          </Text>
-          <TextInput
-            value={url}
-            onChangeText={handleUrlChange}
-            placeholder="https://example.com/recipe"
-            placeholderTextColor="#a1a1aa"
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="url"
-            returnKeyType="go"
-            onSubmitEditing={canParse ? handleParse : undefined}
-            className="mt-1 text-base text-zinc-900"
-          />
+          <Pressable
+            onPress={() => webViewRef.current?.reload()}
+            className="p-1"
+          >
+            <IconSymbol name="arrow.clockwise" size={20} color="#71717a" />
+          </Pressable>
         </View>
+      </View>
+
+      {/* WebView */}
+      <WebView
+        ref={webViewRef}
+        source={{ uri: currentUrl }}
+        onNavigationStateChange={onNavigationStateChange}
+        onMessage={onMessage}
+        className="flex-1"
+      />
+
+      {/* Floating save button */}
+      <View
+        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+        className="absolute bottom-0 left-0 right-0 px-5"
+      >
+        {parseError ? (
+          <View className="mb-2 rounded-xl bg-red-50 px-4 py-2">
+            <Text className="text-sm text-red-600">{parseError.message}</Text>
+          </View>
+        ) : null}
 
         <Pressable
-          onPress={handleParse}
-          disabled={!canParse}
-          className={`mt-3 items-center rounded-2xl py-3 ${canParse ? "bg-zinc-900" : "bg-zinc-300"}`}
+          onPress={handleSave}
+          disabled={isBusy}
+          className={`items-center rounded-2xl py-3.5 shadow-lg ${
+            isBusy ? "bg-zinc-400" : "bg-zinc-900"
+          }`}
         >
-          {isParsing ? (
-            <ActivityIndicator color="white" />
+          {isBusy ? (
+            <View className="flex-row items-center gap-2">
+              <ActivityIndicator color="white" size="small" />
+              <Text className="text-base font-semibold text-white">
+                Parsing…
+              </Text>
+            </View>
           ) : (
             <Text className="text-base font-semibold text-white">
-              Parse recipe
+              Save Recipe
             </Text>
           )}
         </Pressable>
-
-        {parseError ? (
-          <Text className="mt-3 text-sm text-red-600">
-            {parseError.message}
-          </Text>
-        ) : null}
       </View>
-    </StyledSafeAreaView>
+    </View>
   );
 }

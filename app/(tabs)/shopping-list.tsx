@@ -8,8 +8,8 @@ import { ListMenu } from "@/components/shopping-list/list-menu";
 import { ProgressBar } from "@/components/shopping-list/progress-bar";
 import { RecipeChips } from "@/components/shopping-list/recipe-chips";
 import {
-  type MergedItem,
-  mergeItems,
+  buildShoppingItems,
+  type ShoppingItem,
   totalProgress,
 } from "@/lib/shopping-list";
 import { useAddCustomItem } from "@/mutations/use-add-custom-item";
@@ -28,8 +28,8 @@ export default function ShoppingListScreen() {
   const [customItemName, setCustomItemName] = useState("");
 
   const grouped = useMemo(() => {
-    if (!shoppingList) return new Map<string, MergedItem[]>();
-    return mergeItems(shoppingList);
+    if (!shoppingList) return new Map<string, ShoppingItem[]>();
+    return buildShoppingItems(shoppingList);
   }, [shoppingList]);
 
   const { ticked, total } = useMemo(() => totalProgress(grouped), [grouped]);
@@ -83,11 +83,11 @@ export default function ShoppingListScreen() {
   }
 
   function handleToggle(
-    itemIds: string[],
+    itemId: string,
     isTicked: boolean,
     source: "recipe" | "custom",
   ) {
-    toggleItem.mutate({ itemIds, isTicked, source });
+    toggleItem.mutate({ itemId, isTicked, source });
   }
 
   function handleAddCustomItem() {
@@ -167,7 +167,7 @@ export default function ShoppingListScreen() {
 
       <SectionList
         sections={sections}
-        keyExtractor={(item) => item.itemIds.join(",")}
+        keyExtractor={(item) => item.itemId}
         renderSectionHeader={({ section }) => (
           <AisleSectionHeader aisle={section.title} items={section.data} />
         )}

@@ -1,23 +1,21 @@
 import { Pressable, Text, View } from "react-native";
 import { IconSymbol } from "@/components/ui/icon-symbol";
-import type { MergedItem } from "@/lib/shopping-list";
+import type { ShoppingItem } from "@/lib/shopping-list";
 
 export function ItemRow({
   item,
   onToggle,
 }: {
-  item: MergedItem;
+  item: ShoppingItem;
   onToggle: (
-    itemIds: string[],
+    itemId: string,
     isTicked: boolean,
     source: "recipe" | "custom",
   ) => void;
 }) {
-  const quantityText = item.quantities.join(" + ");
-
   return (
     <Pressable
-      onPress={() => onToggle(item.itemIds, !item.isTicked, item.source)}
+      onPress={() => onToggle(item.itemId, !item.isTicked, item.source)}
       className={`flex-row items-center px-5 py-3 ${
         item.isTicked ? "bg-violet-50" : ""
       }`}
@@ -42,20 +40,15 @@ export function ItemRow({
         >
           {item.displayName}
         </Text>
-        {item.recipeCount > 1 ? (
-          <Text className="text-xs text-zinc-400">
-            for {item.recipeCount} recipes
-          </Text>
-        ) : null}
       </View>
 
-      {quantityText ? (
+      {item.quantity ? (
         <Text
           className={`text-sm ${
             item.isTicked ? "text-zinc-400 line-through" : "text-zinc-600"
           }`}
         >
-          {quantityText}
+          {item.quantity}
         </Text>
       ) : null}
     </Pressable>

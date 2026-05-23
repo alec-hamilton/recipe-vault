@@ -1,119 +1,67 @@
+import { pluralizeUnit } from "@/lib/format";
 import type { ShoppingListData } from "@/queries/use-shopping-list";
 import { AISLES } from "@/schemas/aisles";
 
-export type MergedItem = {
+export type ShoppingItem = {
   displayName: string;
-  itemIds: string[];
+  itemId: string;
   isTicked: boolean;
-  quantities: string[];
-  recipeCount: number;
+  quantity: string;
   aisle: string;
   source: "recipe" | "custom";
 };
 
-type FlatItem = {
-  id: string;
-  isTicked: boolean;
-  shoppingListRecipeId: string;
-  name: string;
-  quantity: number | null;
-  unit: string | null;
-  aisle: string;
-};
-
-function flattenCustomItems(list: ShoppingListData): MergedItem[] {
-  return list.shopping_list_custom_items.map((item) => ({
-    displayName: item.name,
-    itemIds: [item.id],
-    isTicked: item.is_ticked,
-    quantities: [],
-    recipeCount: 0,
-    aisle: item.aisle,
-    source: "custom" as const,
-  }));
+function formatQuantity(
+  qty: number,
+  qtyMax: number | null,
+  unit: string | null,
+): string {
+  const value = qtyMax != null ? `${qty}–${qtyMax}` : String(qty);
+  if (unit) return `${value} ${pluralizeUnit(unit, qty, qtyMax)}`;
+  return value;
 }
 
-function flattenItems(list: ShoppingListData): FlatItem[] {
-  const items: FlatItem[] = [];
+export function buildShoppingItems(
+  list: ShoppingListData,
+): Map<string, ShoppingItem[]> {
+  const byAisle = new Map<string, ShoppingItem[]>();
 
   for (const recipe of list.shopping_list_recipes) {
     for (const item of recipe.shopping_list_items) {
-      items.push({
-        id: item.id,
+      const ing = item.ingredient;
+      const aisle = ing.aisle;
+      const row: ShoppingItem = {
+        displayName: ing.name ?? ing.raw_text,
+        itemId: item.id,
         isTicked: item.is_ticked,
-        shoppingListRecipeId: recipe.id,
-        name: item.ingredient.name ?? item.ingredient.raw_text,
-        quantity: item.ingredient.quantity,
-        unit: item.ingredient.unit,
-        aisle: item.ingredient.aisle,
-      });
+        quantity:
+          ing.quantity != null
+            ? formatQuantity(ing.quantity, ing.quantity_max, ing.unit)
+            : "",
+        aisle,
+        source: "recipe",
+      };
+      const items = byAisle.get(aisle) ?? [];
+      items.push(row);
+      byAisle.set(aisle, items);
     }
   }
 
-  return items;
-}
-
-function formatQuantity(quantity: number, unit: string | null): string {
-  if (unit) return `${quantity} ${unit}`;
-  return String(quantity);
-}
-
-function mergeQuantities(items: FlatItem[]): string[] {
-  const byUnit = new Map<string, number>();
-
-  for (const item of items) {
-    if (item.quantity === null) continue;
-    const key = item.unit ?? "";
-    byUnit.set(key, (byUnit.get(key) ?? 0) + item.quantity);
-  }
-
-  const result: string[] = [];
-  for (const [unit, total] of byUnit) {
-    result.push(formatQuantity(total, unit || null));
-  }
-
-  return result;
-}
-
-export function mergeItems(list: ShoppingListData): Map<string, MergedItem[]> {
-  const flat = flattenItems(list);
-
-  const groups = new Map<string, FlatItem[]>();
-  for (const item of flat) {
-    const key = item.name.toLowerCase().trim();
-    const group = groups.get(key) ?? [];
-    group.push(item);
-    groups.set(key, group);
-  }
-
-  const byAisle = new Map<string, MergedItem[]>();
-
-  for (const group of groups.values()) {
-    const first = group[0];
-    const recipeIds = new Set(group.map((item) => item.shoppingListRecipeId));
-
-    const merged: MergedItem = {
-      displayName: first.name,
-      itemIds: group.map((item) => item.id),
-      isTicked: group.every((item) => item.isTicked),
-      quantities: mergeQuantities(group),
-      recipeCount: recipeIds.size,
-      aisle: first.aisle,
-      source: "recipe",
+  for (const item of list.shopping_list_custom_items) {
+    const row: ShoppingItem = {
+      displayName: item.name,
+      itemId: item.id,
+      isTicked: item.is_ticked,
+      quantity: "",
+      aisle: item.aisle,
+      source: "custom",
     };
-
-    const aisleItems = byAisle.get(merged.aisle) ?? [];
-    aisleItems.push(merged);
-    byAisle.set(merged.aisle, aisleItems);
+    const items = byAisle.get(item.aisle) ?? [];
+    items.push(row);
+    byAisle.set(item.aisle, items);
   }
 
-  for (const item of flattenCustomItems(list)) {
-    const aisleItems = byAisle.get(item.aisle) ?? [];
-    aisleItems.push(item);
-    byAisle.set(item.aisle, aisleItems);
-  }
-
-  const ordered = new Map<string, MergedItem[]>();
+  const ordered = new Map<string, ShoppingItem[]>();
   for (const aisle of AISLES) {
     const items = byAisle.get(aisle);
     if (items) {
@@ -125,7 +73,7 @@ export function mergeItems(list: ShoppingListData): Map<string, MergedItem[]> {
   return ordered;
 }
 
-export function aisleProgress(items: MergedItem[]): {
+export function aisleProgress(items: ShoppingItem[]): {
   ticked: number;
   total: number;
 } {
@@ -135,7 +83,7 @@ export function aisleProgress(items: MergedItem[]): {
   };
 }
 
-export function totalProgress(grouped: Map<string, MergedItem[]>): {
+export function totalProgress(grouped: Map<string, ShoppingItem[]>): {
   ticked: number;
   total: number;
 } {

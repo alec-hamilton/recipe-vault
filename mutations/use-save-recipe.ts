@@ -35,22 +35,53 @@ export function useSaveRecipe() {
       const recipeId = saved.id;
 
       if (recipe.ingredients.length > 0) {
-        const { error: ingredientsError } = await supabase
-          .from("ingredients")
-          .insert(
-            recipe.ingredients.map((ing) => ({
-              recipe_id: recipeId,
-              raw_text: ing.raw_text,
-              name: ing.name,
-              quantity: ing.quantity,
-              unit: ing.unit,
-              preparation: ing.preparation,
-              aisle: ing.aisle ?? "Other",
-              position: ing.position,
-            })),
-          );
+        const { data: savedIngredients, error: ingredientsError } =
+          await supabase
+            .from("ingredients")
+            .insert(
+              recipe.ingredients.map((ing) => ({
+                recipe_id: recipeId,
+                raw_text: ing.raw_text,
+                name: ing.name,
+                quantity: ing.quantity,
+                quantity_max: ing.quantity_max,
+                unit: ing.unit,
+                preparation: ing.preparation,
+                size: ing.size,
+                comment: ing.comment,
+                purpose: ing.purpose,
+                aisle: ing.aisle ?? "Other",
+                position: ing.position,
+                group_name: ing.group_name,
+                group_position: ing.group_position,
+              })),
+            )
+            .select("id, position");
 
         if (ingredientsError) throw ingredientsError;
+
+        const amountRows = savedIngredients.flatMap((saved) => {
+          const original = recipe.ingredients.find(
+            (ing) => ing.position === saved.position,
+          );
+          if (!original?.amounts?.length) return [];
+          return original.amounts.map((amt, i) => ({
+            ingredient_id: saved.id,
+            position: i,
+            quantity: amt.quantity,
+            quantity_max: amt.quantity_max,
+            unit: amt.unit,
+            is_approximate: amt.is_approximate ?? false,
+            is_range: amt.is_range ?? false,
+          }));
+        });
+
+        if (amountRows.length > 0) {
+          const { error: amountsError } = await supabase
+            .from("ingredient_amounts")
+            .insert(amountRows);
+          if (amountsError) throw amountsError;
+        }
       }
 
       if (recipe.steps.length > 0) {

@@ -9,12 +9,12 @@ import type { ShoppingListData } from "@/queries/use-shopping-list";
 
 function applyRecipeToggle(
   data: ShoppingListData,
-  itemIds: string[],
+  itemId: string,
   isTicked: boolean,
 ): ShoppingListData {
   for (const recipe of data.shopping_list_recipes) {
     for (const item of recipe.shopping_list_items) {
-      if (itemIds.includes(item.id)) {
+      if (item.id === itemId) {
         item.is_ticked = isTicked;
       }
     }
@@ -24,11 +24,11 @@ function applyRecipeToggle(
 
 function applyCustomToggle(
   data: ShoppingListData,
-  itemIds: string[],
+  itemId: string,
   isTicked: boolean,
 ): ShoppingListData {
   for (const item of data.shopping_list_custom_items) {
-    if (itemIds.includes(item.id)) {
+    if (item.id === itemId) {
       item.is_ticked = isTicked;
     }
   }
@@ -50,24 +50,24 @@ export function useToggleShoppingListItem() {
 
   return useMutation({
     mutationFn: async ({
-      itemIds,
+      itemId,
       isTicked,
       source,
     }: {
-      itemIds: string[];
+      itemId: string;
       isTicked: boolean;
       source: "recipe" | "custom";
     }) => {
       const { error } = await supabase
         .from(TABLE_BY_SOURCE[source])
         .update({ is_ticked: isTicked })
-        .in("id", itemIds);
+        .eq("id", itemId);
 
       if (error) throw error;
     },
-    onMutate: ({ itemIds, isTicked, source }) => ({
+    onMutate: ({ itemId, isTicked, source }) => ({
       previous: optimisticUpdate(queryClient, (data) =>
-        TOGGLE_BY_SOURCE[source](data, itemIds, isTicked),
+        TOGGLE_BY_SOURCE[source](data, itemId, isTicked),
       ),
     }),
     onError: (_err, _vars, context) => {

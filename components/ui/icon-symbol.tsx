@@ -25,6 +25,8 @@ const MAPPING = {
   "camera.fill": "photo-camera",
   link: "link",
   pencil: "edit",
+  globe: "language",
+  "arrow.clockwise": "refresh",
   plus: "add",
   "lightbulb.max.fill": "lightbulb",
   xmark: "close",

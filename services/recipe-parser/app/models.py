@@ -1,0 +1,51 @@
+from typing import Literal
+
+from pydantic import BaseModel, HttpUrl
+
+
+class ParseRequest(BaseModel):
+    url: HttpUrl
+    html: str
+
+
+class IngredientAmount(BaseModel):
+    quantity: float
+    quantity_max: float | None = None
+    unit: str | None = None
+    is_approximate: bool = False
+    is_range: bool = False
+
+
+class ParsedIngredient(BaseModel):
+    raw_text: str
+    name: str | None = None
+    quantity: float | None = None
+    quantity_max: float | None = None
+    unit: str | None = None
+    preparation: str | None = None
+    size: str | None = None
+    comment: str | None = None
+    purpose: str | None = None
+    amounts: list[IngredientAmount] = []
+    position: int
+    group_name: str | None = None
+    group_position: int | None = None
+
+
+class ParsedStep(BaseModel):
+    instruction: str
+    position: int
+
+
+class ParsedRecipe(BaseModel):
+    title: str
+    description: str | None = None
+    image_url: str | None = None
+    source_url: str | None = None
+    source_type: Literal["url"] = "url"
+    source_name: str | None = None
+    servings: int | None = None
+    prep_time_minutes: int | None = None
+    cook_time_minutes: int | None = None
+    ingredients: list[ParsedIngredient]
+    steps: list[ParsedStep]

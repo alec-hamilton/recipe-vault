@@ -43,3 +43,9 @@ app-example
 /android
 
 /.claude
+
+# Python
+services/recipe-parser/.venv/
+__pycache__/
+*.pyc
+*.egg-info/

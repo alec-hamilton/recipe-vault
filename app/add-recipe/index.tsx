@@ -4,7 +4,7 @@ import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 
 type MethodOption = {
-  icon: "camera.fill" | "link" | "pencil";
+  icon: "camera.fill" | "globe" | "pencil";
   iconBg: string;
   title: string;
   subtitle: string;
@@ -24,10 +24,10 @@ export default function AddRecipeScreen() {
       onPress: () => router.push("/add-recipe/from-photo"),
     },
     {
-      icon: "link",
+      icon: "globe",
       iconBg: "bg-violet-100",
-      title: "Paste a URL",
-      subtitle: "Works with most recipe sites — or use Share from Safari.",
+      title: "Find on the web",
+      subtitle: "Browse recipe sites and save what you find.",
       onPress: () => router.push("/add-recipe/from-url"),
     },
     {
