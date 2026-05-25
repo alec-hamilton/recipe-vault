@@ -206,6 +206,10 @@ def map_tokens_to_chars(
             end = pos
             while end < len(sentence) and sentence[end] not in " \t":
                 end += 1
+            if i + 1 < len(tokens) and i + 1 not in singularised_indices:
+                idx = sentence.find(tokens[i + 1], pos + 1)
+                if idx != -1 and idx < end:
+                    end = idx
             ranges.append((pos, end))
             pos = end
         elif sentence[pos : pos + len(tok)] == tok:
@@ -215,6 +219,11 @@ def map_tokens_to_chars(
             end = pos
             while end < len(sentence) and sentence[end] not in " \t":
                 end += 1
+            if "#" in tok and sentence[pos:end].isdigit():
+                while end < len(sentence) and sentence[end] in " \t":
+                    end += 1
+                while end < len(sentence) and sentence[end] not in " \t":
+                    end += 1
             if i + 1 < len(tokens) and i + 1 not in singularised_indices:
                 idx = sentence.find(tokens[i + 1], pos + 1)
                 if idx != -1 and idx < end:
