@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
-import { formatTime, pluralizeUnit, totalTime } from "@/lib/format";
+import { formatTime, totalTime } from "@/lib/format";
 import type { ParsedRecipe } from "@/schemas/parsed-recipe";
 import type { Tables } from "@/types/supabase";
 
@@ -155,42 +155,33 @@ function groupIngredients(
   return groups;
 }
 
-function formatIngredientQty(ing: Ingredient): {
-  qty?: string;
-  unit?: string;
-} {
-  const quantity = ing.quantity;
-  if (quantity == null) return { unit: ing.unit ?? undefined };
-
-  const max =
-    "quantity_max" in ing ? (ing.quantity_max as number | null) : undefined;
-  const qty = max != null ? `${quantity}–${max}` : String(quantity);
-  const unit = ing.unit ? pluralizeUnit(ing.unit, quantity, max) : undefined;
-  return { qty, unit };
+function renderDisplayText(displayText: string) {
+  const parts = displayText.split("**");
+  return parts.map((part, i) => {
+    const isBold = i % 2 === 1;
+    const text = part.replace(/[{}]/g, "");
+    if (!text) return null;
+    return isBold ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: parts are static from a fixed string, never reordered
+      <Text key={i} className="font-semibold">
+        {text}
+      </Text>
+    ) : (
+      text
+    );
+  });
 }
 
 function IngredientText({ ingredient: ing }: { ingredient: Ingredient }) {
-  const { qty, unit } = formatIngredientQty(ing);
-  const bold = [qty, "size" in ing ? ing.size : undefined, unit]
-    .filter(Boolean)
-    .join(" ");
-  const rest = [
-    ing.name,
-    ing.preparation,
-    "comment" in ing ? ing.comment : undefined,
-    "purpose" in ing ? ing.purpose : undefined,
-  ].filter(Boolean);
-
-  if (!bold && !rest.length) {
-    return <Text className="text-base text-zinc-900">{ing.raw_text}</Text>;
+  if (ing.display_text) {
+    return (
+      <Text className="text-base text-zinc-900">
+        {renderDisplayText(ing.display_text)}
+      </Text>
+    );
   }
 
-  return (
-    <Text className="text-base text-zinc-900">
-      {bold ? <Text className="font-semibold">{bold}</Text> : null}
-      {rest.length > 0 ? (bold ? " " : "") + rest.join(", ") : ""}
-    </Text>
-  );
+  return <Text className="text-base text-zinc-900">{ing.raw_text}</Text>;
 }
 
 function StatCell({ label, value }: { label: string; value: string }) {

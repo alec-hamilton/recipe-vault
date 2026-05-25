@@ -30,6 +30,20 @@ jobs:
       - run: npm ci
       - run: npx vitest run
 
+  python-tests:
+    name: Python Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/recipe-parser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . .[dev]
+      - run: pytest
+
   deno-tests:
     name: Deno Tests
     runs-on: ubuntu-latest

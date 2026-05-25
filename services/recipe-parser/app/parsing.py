@@ -6,7 +6,7 @@ import time
 from urllib.parse import urlparse
 
 import httpx
-from ingredient_parser import parse_ingredient
+from ingredient_parser import inspect_parser, parse_ingredient
 from recipe_scrapers import scrape_html
 
 from .llm_extraction import LlmRecipe, extract_recipe_from_html
@@ -158,17 +158,102 @@ def build_recipe_from_llm(llm_result: LlmRecipe, url: str) -> ParsedRecipe:
     )
 
 
+def map_tokens_to_chars(
+    sentence: str,
+    tokens: list[str],
+    singularised_indices: set[int],
+) -> list[tuple[int, int] | None]:
+    ranges: list[tuple[int, int] | None] = []
+    pos = 0
+    for i, tok in enumerate(tokens):
+        while pos < len(sentence) and sentence[pos] in " \t":
+            pos += 1
+        if pos >= len(sentence):
+            ranges.append(None)
+            continue
+        if i in singularised_indices:
+            end = pos
+            while end < len(sentence) and sentence[end] not in " \t":
+                end += 1
+            ranges.append((pos, end))
+            pos = end
+        elif sentence[pos : pos + len(tok)] == tok:
+            ranges.append((pos, pos + len(tok)))
+            pos += len(tok)
+        else:
+            end = pos
+            while end < len(sentence) and sentence[end] not in " \t":
+                end += 1
+            if i + 1 < len(tokens) and i + 1 not in singularised_indices:
+                idx = sentence.find(tokens[i + 1], pos + 1)
+                if idx != -1 and idx < end:
+                    end = idx
+            ranges.append((pos, end))
+            pos = end
+    return ranges
+
+
+def build_display_text(raw_text: str) -> str:
+    try:
+        info = inspect_parser(raw_text)
+    except Exception:
+        return raw_text
+
+    post = info.PostProcessor
+    tokens = post.tokens
+    labels = post.labels
+    singularised = set(info.PreProcessor.singularised_indices)
+    char_ranges = map_tokens_to_chars(raw_text, tokens, singularised)
+
+    bold_spans: list[list[tuple[int, int, str]]] = []
+    current_group: list[tuple[int, int, str]] = []
+
+    for tok, label, rng in zip(tokens, labels, char_ranges):
+        if rng is None:
+            continue
+        if label in ("QTY", "UNIT"):
+            current_group.append((rng[0], rng[1], label))
+        else:
+            if current_group:
+                bold_spans.append(current_group)
+                current_group = []
+            if label == "SIZE":
+                bold_spans.append([(rng[0], rng[1], label)])
+
+    if current_group:
+        bold_spans.append(current_group)
+
+    if not bold_spans:
+        return raw_text
+
+    result = list(raw_text)
+    for span in reversed(bold_spans):
+        span_start = span[0][0]
+        span_end = span[-1][1]
+        result.insert(span_end, "**")
+        for char_start, char_end, label in reversed(span):
+            if label == "QTY":
+                result.insert(char_end, "}")
+                result.insert(char_start, "{")
+        result.insert(span_start, "**")
+
+    return "".join(result)
+
+
 def map_ingredient(
     raw_text: str,
     position: int,
     group_name: str | None = None,
     group_position: int | None = None,
 ) -> ParsedIngredient:
+    display_text = build_display_text(raw_text)
+
     try:
         parsed = parse_ingredient(raw_text, string_units=True)
     except Exception:
         return ParsedIngredient(
             raw_text=raw_text,
+            display_text=display_text,
             position=position,
             group_name=group_name,
             group_position=group_position,
@@ -192,6 +277,7 @@ def map_ingredient(
 
     return ParsedIngredient(
         raw_text=raw_text,
+        display_text=display_text,
         name=name,
         quantity=primary_qty,
         quantity_max=primary_qty_max,

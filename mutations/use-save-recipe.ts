@@ -42,6 +42,7 @@ export function useSaveRecipe() {
               recipe.ingredients.map((ing) => ({
                 recipe_id: recipeId,
                 raw_text: ing.raw_text,
+                display_text: ing.display_text,
                 name: ing.name,
                 quantity: ing.quantity,
                 quantity_max: ing.quantity_max,

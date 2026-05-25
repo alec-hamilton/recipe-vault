@@ -21,6 +21,7 @@ export const parsedRecipeSchema = z.object({
   ingredients: z.array(
     z.object({
       raw_text: z.string(),
+      display_text: z.string().nullish(),
       name: z.string().nullish(),
       quantity: z.number().nullish(),
       quantity_max: z.number().nullish(),

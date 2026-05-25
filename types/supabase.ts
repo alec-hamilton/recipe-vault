@@ -79,6 +79,7 @@ export type Database = {
         Row: {
           aisle: string;
           comment: string | null;
+          display_text: string | null;
           group_name: string | null;
           group_position: number | null;
           id: string;
@@ -96,6 +97,7 @@ export type Database = {
         Insert: {
           aisle?: string;
           comment?: string | null;
+          display_text?: string | null;
           group_name?: string | null;
           group_position?: number | null;
           id?: string;
@@ -113,6 +115,7 @@ export type Database = {
         Update: {
           aisle?: string;
           comment?: string | null;
+          display_text?: string | null;
           group_name?: string | null;
           group_position?: number | null;
           id?: string;

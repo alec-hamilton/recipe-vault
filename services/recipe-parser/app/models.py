@@ -18,6 +18,7 @@ class IngredientAmount(BaseModel):
 
 class ParsedIngredient(BaseModel):
     raw_text: str
+    display_text: str
     name: str | None = None
     quantity: float | None = None
     quantity_max: float | None = None
