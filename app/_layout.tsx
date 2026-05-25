@@ -8,7 +8,7 @@ import { useEffect } from "react";
 import { SignInScreen } from "@/components/sign-in-screen";
 import { AuthProvider, useAuth } from "@/contexts/auth";
 import { asyncStoragePersister, queryClient } from "@/lib/query-client";
-import { shoppingListKey } from "@/lib/shopping-list-cache";
+import { shoppingListKey } from "@/queries/use-shopping-list";
 
 SplashScreen.preventAutoHideAsync();
 

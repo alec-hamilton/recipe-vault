@@ -4,7 +4,7 @@ import { RecipeContent } from "@/components/recipe-content";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { useRecipeOnShoppingList } from "@/hooks/use-recipe-on-shopping-list";
-import { useAddRecipeToShoppingList } from "@/mutations/use-add-recipe-to-shopping-list";
+import { useShoppingListMutations } from "@/hooks/use-shopping-list-mutations";
 import { useRecipe } from "@/queries/use-recipe";
 import { useShoppingList } from "@/queries/use-shopping-list";
 
@@ -14,7 +14,7 @@ export default function RecipeScreen() {
   const { data: recipe, isLoading } = useRecipe(id);
   const { data: shoppingList } = useShoppingList();
   const isOnShoppingList = useRecipeOnShoppingList(id);
-  const addToShoppingList = useAddRecipeToShoppingList();
+  const { addRecipe: addToShoppingList } = useShoppingListMutations();
 
   function handleAddToShoppingList() {
     if (!recipe) return;
@@ -33,24 +33,15 @@ export default function RecipeScreen() {
     const hasUnticked = hasItems && allItems.some((item) => !item.is_ticked);
 
     function addRecipe(clearExisting: boolean) {
-      addToShoppingList.mutate(
-        { recipeId: id, clearExisting },
-        {
-          onSuccess: () => {
-            Alert.alert(
-              "Added!",
-              `${recipe?.title} added to your shopping list.`,
-              [
-                { text: "OK" },
-                {
-                  text: "View",
-                  onPress: () => router.push("/(tabs)/shopping-list"),
-                },
-              ],
-            );
+      addToShoppingList(id, clearExisting, () => {
+        Alert.alert("Added!", `${recipe?.title} added to your shopping list.`, [
+          { text: "OK" },
+          {
+            text: "View",
+            onPress: () => router.push("/(tabs)/shopping-list"),
           },
-        },
-      );
+        ]);
+      });
     }
 
     if (!hasItems) {

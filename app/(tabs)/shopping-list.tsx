@@ -7,24 +7,19 @@ import { ItemRow } from "@/components/shopping-list/item-row";
 import { ListMenu } from "@/components/shopping-list/list-menu";
 import { ProgressBar } from "@/components/shopping-list/progress-bar";
 import { RecipeChips } from "@/components/shopping-list/recipe-chips";
+import { useShoppingListMutations } from "@/hooks/use-shopping-list-mutations";
 import {
   buildShoppingItems,
   type ShoppingItem,
   totalProgress,
 } from "@/lib/shopping-list";
-import { useAddCustomItem } from "@/mutations/use-add-custom-item";
-import { useClearShoppingList } from "@/mutations/use-clear-shopping-list";
-import { useRemoveRecipeFromShoppingList } from "@/mutations/use-remove-recipe-from-shopping-list";
-import { useToggleShoppingListItem } from "@/mutations/use-toggle-shopping-list-item";
 import { useShoppingList } from "@/queries/use-shopping-list";
 import { AISLES } from "@/schemas/aisles";
 
 export default function ShoppingListScreen() {
   const { data: shoppingList } = useShoppingList();
-  const removeRecipe = useRemoveRecipeFromShoppingList();
-  const toggleItem = useToggleShoppingListItem();
-  const clearList = useClearShoppingList();
-  const addCustomItem = useAddCustomItem();
+  const { toggle, clear, addCustomItem, removeRecipe } =
+    useShoppingListMutations();
   const [customItemName, setCustomItemName] = useState("");
 
   const grouped = useMemo(() => {
@@ -73,12 +68,12 @@ export default function ShoppingListScreen() {
           {
             text: "Remove",
             style: "destructive",
-            onPress: () => removeRecipe.mutate({ shoppingListRecipeId }),
+            onPress: () => removeRecipe(shoppingListRecipeId),
           },
         ],
       );
     } else {
-      removeRecipe.mutate({ shoppingListRecipeId });
+      removeRecipe(shoppingListRecipeId);
     }
   }
 
@@ -87,19 +82,19 @@ export default function ShoppingListScreen() {
     isTicked: boolean,
     source: "recipe" | "custom",
   ) {
-    toggleItem.mutate({ itemId, isTicked, source });
+    toggle(itemId, isTicked, source);
   }
 
   function handleAddCustomItem() {
     const trimmed = customItemName.trim();
     if (!trimmed) return;
     setCustomItemName("");
-    addCustomItem.mutate({ name: trimmed });
+    addCustomItem(trimmed);
   }
 
   function handleClearTicked() {
     if (!shoppingList) return;
-    clearList.mutate({ shoppingListId: shoppingList.id, mode: "ticked" });
+    clear("ticked");
   }
 
   function handleClearAll() {
@@ -112,8 +107,7 @@ export default function ShoppingListScreen() {
         {
           text: "Clear all",
           style: "destructive",
-          onPress: () =>
-            clearList.mutate({ shoppingListId: shoppingList.id, mode: "all" }),
+          onPress: () => clear("all"),
         },
       ],
     );
