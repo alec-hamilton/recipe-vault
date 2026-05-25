@@ -9,6 +9,7 @@ import httpx
 from ingredient_parser import inspect_parser, parse_ingredient
 from recipe_scrapers import scrape_html
 
+from .image_extraction import ImageExtractionResult
 from .llm_extraction import LlmRecipe, extract_recipe_from_html
 from .models import (
     IngredientAmount,
@@ -158,6 +159,36 @@ def build_recipe_from_llm(llm_result: LlmRecipe, url: str) -> ParsedRecipe:
     )
 
 
+def build_recipe_from_images(result: ImageExtractionResult) -> ParsedRecipe:
+    ingredients = []
+    position = 0
+    for group_position, group in enumerate(result.ingredient_groups):
+        group_name = group.name
+        for img_ing in group.ingredients:
+            ing = map_ingredient(
+                img_ing.raw_text, position, group_name, group_position, img_ing.aisle,
+            )
+            ingredients.append(ing)
+            position += 1
+
+    steps = [
+        ParsedStep(instruction=step.instruction, position=i)
+        for i, step in enumerate(result.steps)
+    ]
+
+    return ParsedRecipe(
+        title=result.title,
+        description=result.description,
+        source_type="photo",
+        source_name=result.source_name,
+        servings=result.servings,
+        prep_time_minutes=result.prep_time_minutes,
+        cook_time_minutes=result.cook_time_minutes,
+        ingredients=ingredients,
+        steps=steps,
+    )
+
+
 def map_tokens_to_chars(
     sentence: str,
     tokens: list[str],
@@ -245,6 +276,7 @@ def map_ingredient(
     position: int,
     group_name: str | None = None,
     group_position: int | None = None,
+    aisle: str | None = None,
 ) -> ParsedIngredient:
     display_text = build_display_text(raw_text)
 
@@ -254,6 +286,7 @@ def map_ingredient(
         return ParsedIngredient(
             raw_text=raw_text,
             display_text=display_text,
+            aisle=aisle,
             position=position,
             group_name=group_name,
             group_position=group_position,
@@ -287,6 +320,7 @@ def map_ingredient(
         comment=comment,
         purpose=purpose,
         amounts=amounts,
+        aisle=aisle,
         position=position,
         group_name=group_name,
         group_position=group_position,

@@ -1,17 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/auth";
 import { parsedRecipeSchema } from "@/schemas/parsed-recipe";
 
 const PARSER_URL =
   process.env.EXPO_PUBLIC_RECIPE_PARSER_URL ?? "http://localhost:8000";
 
 export function useParseRecipe() {
+  const { session } = useAuth();
+
   return useMutation({
     mutationFn: async ({ url, html }: { url: string; html: string }) => {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
       if (!session) {
         throw new Error("You must be signed in to parse recipes.");
       }

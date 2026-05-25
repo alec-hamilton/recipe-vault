@@ -1,21 +1,37 @@
 import { useMutation } from "@tanstack/react-query";
-import { supabase } from "@/lib/supabase";
+import { useAuth } from "@/contexts/auth";
 import { parsedRecipeSchema } from "@/schemas/parsed-recipe";
 
+const PARSER_URL =
+  process.env.EXPO_PUBLIC_RECIPE_PARSER_URL ?? "http://localhost:8000";
+
 export function useParseRecipeImage() {
+  const { session } = useAuth();
+
   return useMutation({
     mutationFn: async (images: string[]) => {
-      const { data, error } = await supabase.functions.invoke(
-        "parse-recipe-image",
-        { body: { images } },
-      );
+      if (!session) {
+        throw new Error("You must be signed in to parse recipes.");
+      }
 
-      if (error) {
+      const response = await fetch(`${PARSER_URL}/parse-image`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ images }),
+      });
+
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
         throw new Error(
-          data?.error ?? "Failed to parse recipe from image. Please try again.",
+          body?.detail ??
+            "Failed to parse recipe from image. Please try again.",
         );
       }
 
+      const data = await response.json();
       return parsedRecipeSchema.parse(data);
     },
   });

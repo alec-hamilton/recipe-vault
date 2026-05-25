@@ -1,13 +1,16 @@
+import json
 import logging
 import re
 from html.parser import HTMLParser
 
-import anthropic
+import litellm
 from pydantic import BaseModel
+
+from .models import ExtractionStep
 
 log = logging.getLogger(__name__)
 
-client = anthropic.Anthropic()
+MODEL = "anthropic/claude-sonnet-4-6"
 
 SYSTEM_PROMPT = """You are a recipe extraction assistant. You are given simplified HTML from a recipe web page. Extract the complete recipe into structured data.
 
@@ -26,10 +29,6 @@ class LlmIngredientGroup(BaseModel):
     ingredients: list[str]
 
 
-class LlmStep(BaseModel):
-    instruction: str
-
-
 class LlmRecipe(BaseModel):
     title: str
     description: str | None = None
@@ -39,35 +38,26 @@ class LlmRecipe(BaseModel):
     prep_time_minutes: int | None = None
     cook_time_minutes: int | None = None
     ingredient_groups: list[LlmIngredientGroup]
-    steps: list[LlmStep]
+    steps: list[ExtractionStep]
 
 
 def extract_recipe_from_html(html: str, url: str) -> LlmRecipe:
     stripped = strip_html(html)
     log.info("LLM extraction for %s (%d chars stripped HTML)", url, len(stripped))
 
-    response = client.messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=4096,
-        system=SYSTEM_PROMPT,
+    response = litellm.completion(
+        model=MODEL,
         messages=[
-            {"role": "user", "content": f"Extract the recipe from this page:\n\n{stripped}"}
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": f"Extract the recipe from this page:\n\n{stripped}"},
         ],
-        tools=[
-            {
-                "name": "extract_recipe",
-                "description": "Extract structured recipe data from HTML",
-                "input_schema": LlmRecipe.model_json_schema(),
-            }
-        ],
-        tool_choice={"type": "tool", "name": "extract_recipe"},
+        response_format=LlmRecipe,
     )
 
-    for block in response.content:
-        if block.type == "tool_use":
-            return LlmRecipe.model_validate(block.input)
-
-    raise ValueError("LLM did not return structured recipe data")
+    content = response.choices[0].message.content
+    if not content:
+        raise ValueError("LLM did not return structured recipe data")
+    return LlmRecipe.model_validate(json.loads(content))
 
 
 REMOVE_TAGS = {

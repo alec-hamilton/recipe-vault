@@ -5,10 +5,12 @@ from fastapi import Depends, FastAPI, HTTPException
 from ingredient_parser import parse_ingredient
 
 from .auth import verify_token
-from .models import ParseRequest, ParsedRecipe
-from .parsing import SSRFError, parse_recipe, validate_url
+from .image_extraction import extract_recipe_from_images
+from .models import ParseImageRequest, ParseRequest, ParsedRecipe
+from .parsing import SSRFError, build_recipe_from_images, parse_recipe, validate_url
 
 logging.basicConfig(level=logging.INFO)
+log = logging.getLogger(__name__)
 
 
 def dev():
@@ -27,7 +29,7 @@ app = FastAPI(title="Recipe Parser", lifespan=lifespan)
 
 
 @app.post("/parse", response_model=ParsedRecipe)
-async def parse(
+def parse(
     request: ParseRequest, _token: dict = Depends(verify_token)
 ) -> ParsedRecipe:
     try:
@@ -40,4 +42,19 @@ async def parse(
         raise HTTPException(
             status_code=422,
             detail="Failed to parse recipe. Please check the URL and try again.",
+        )
+
+
+@app.post("/parse-image", response_model=ParsedRecipe)
+def parse_image(
+    request: ParseImageRequest, _token: dict = Depends(verify_token)
+) -> ParsedRecipe:
+    try:
+        result = extract_recipe_from_images(request.images)
+        return build_recipe_from_images(result)
+    except Exception:
+        log.exception("Image parsing failed")
+        raise HTTPException(
+            status_code=422,
+            detail="Failed to parse recipe from image. Please try again.",
         )
