@@ -240,8 +240,9 @@ def build_display_text(raw_text: str) -> str:
         return raw_text
 
     post = info.PostProcessor
-    tokens = post.tokens
-    labels = post.labels
+    token_objs = post.tokens
+    tokens = [t.text for t in token_objs]
+    labels = [t.label for t in token_objs]
     singularised = set(info.PreProcessor.singularised_indices)
     char_ranges = map_tokens_to_chars(raw_text, tokens, singularised)
 
