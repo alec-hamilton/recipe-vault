@@ -32,10 +32,6 @@ class TestMapIngredient:
         assert ing.group_position == 1
         assert ing.position == 3
 
-    def test_aisle_passed_through(self):
-        ing = map_ingredient("200g chicken", position=0, aisle="Meat & Fish")
-        assert ing.aisle == "Meat & Fish"
-
     def test_display_text_has_bold_markers(self):
         ing = map_ingredient("2 cups flour", position=0)
         assert "**" in ing.display_text

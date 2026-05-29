@@ -1,0 +1,17 @@
+name: Catalog Sync
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke catalog-sync
+        run: |
+          curl -f -X POST \
+            "${{ secrets.SUPABASE_URL }}/functions/v1/catalog-sync" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json"

@@ -9,6 +9,7 @@ from app.image_extraction import (
     ImageIngredientGroup,
     _detect_mime,
 )
+
 from app.main import app
 from app.models import ExtractionStep
 from app.parsing import build_recipe_from_images
@@ -42,7 +43,7 @@ def test_build_recipe_sets_source_type_photo():
         title="Pasta",
         ingredient_groups=[
             ImageIngredientGroup(ingredients=[
-                ImageIngredient(raw_text="200g pasta", aisle="Tins, Cans & Packets"),
+                ImageIngredient(raw_text="200g pasta"),
             ]),
         ],
         steps=[ExtractionStep(instruction="Boil the pasta")],
@@ -58,14 +59,14 @@ def test_build_recipe_maps_ingredient_groups_and_aisles():
             ImageIngredientGroup(
                 name="For the sauce",
                 ingredients=[
-                    ImageIngredient(raw_text="400g can chopped tomatoes", aisle="Tins, Cans & Packets"),
-                    ImageIngredient(raw_text="200ml coconut milk", aisle="Tins, Cans & Packets"),
+                    ImageIngredient(raw_text="400g can chopped tomatoes"),
+                    ImageIngredient(raw_text="200ml coconut milk"),
                 ],
             ),
             ImageIngredientGroup(
                 name="To serve",
                 ingredients=[
-                    ImageIngredient(raw_text="basmati rice", aisle="Tins, Cans & Packets"),
+                    ImageIngredient(raw_text="basmati rice"),
                 ],
             ),
         ],
@@ -77,7 +78,6 @@ def test_build_recipe_maps_ingredient_groups_and_aisles():
     assert recipe.ingredients[0].position == 0
     assert recipe.ingredients[0].group_name == "For the sauce"
     assert recipe.ingredients[0].group_position == 0
-    assert recipe.ingredients[0].aisle == "Tins, Cans & Packets"
     assert recipe.ingredients[1].position == 1
     assert recipe.ingredients[1].group_name == "For the sauce"
     assert recipe.ingredients[2].position == 2
@@ -95,7 +95,7 @@ def test_build_recipe_maps_steps_and_metadata():
         cook_time_minutes=15,
         ingredient_groups=[
             ImageIngredientGroup(ingredients=[
-                ImageIngredient(raw_text="2 cups flour", aisle="Tins, Cans & Packets"),
+                ImageIngredient(raw_text="2 cups flour"),
             ]),
         ],
         steps=[

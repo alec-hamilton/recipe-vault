@@ -1,12 +1,16 @@
 export const AISLES = [
-  "Fresh Fruit, Veg & Flowers",
+  "Fresh Fruit & Vegetables",
   "Meat & Fish",
   "Dairy, Eggs & Chilled",
   "Bakery",
   "Tins, Cans & Packets",
-  "Spices & Condiments",
+  "Oils & Spices",
+  "Condiments & Sauces",
   "Frozen",
   "Household",
+  "Alcohol",
+  "Baking",
+  "Pasta, Rice & Grains",
   "Other",
 ] as const;
 

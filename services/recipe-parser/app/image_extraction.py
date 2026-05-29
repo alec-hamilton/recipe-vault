@@ -1,24 +1,11 @@
 import base64
 import json
 import logging
-from typing import Literal
 
 import litellm
 from pydantic import BaseModel
 
 from .models import ExtractionStep
-
-AISLES = [
-    "Fresh Fruit, Veg & Flowers",
-    "Meat & Fish",
-    "Dairy, Eggs & Chilled",
-    "Bakery",
-    "Tins, Cans & Packets",
-    "Spices & Condiments",
-    "Frozen",
-    "Household",
-    "Other",
-]
 
 SIGNATURES = {
     b"\x89PNG": "image/png",
@@ -39,35 +26,21 @@ log = logging.getLogger(__name__)
 
 MODEL = "anthropic/claude-sonnet-4-6"
 
-SYSTEM_PROMPT = f"""You are a recipe extraction assistant. You are given one or more photographs of a recipe from a cookbook or printed page. Extract the complete recipe into structured data.
+SYSTEM_PROMPT = """You are a recipe extraction assistant. You are given one or more photographs of a recipe from a cookbook or printed page. Extract the complete recipe into structured data.
 
 Rules:
 - Extract the recipe title exactly as printed.
 - If the cookbook name or author is visible, set source_name.
 - Extract ALL ingredients in the order they appear, grouped by section headings (e.g. "For the sauce", "For the dough"). If there are no section headings, return a single group with name set to null.
-- For each ingredient, extract:
-  - raw_text: the full line as written (e.g. "2 large garlic cloves, crushed")
-  - aisle: assign exactly one of these supermarket aisles: {", ".join(f'"{a}"' for a in AISLES)}
+- For each ingredient, extract raw_text: the full line as written (e.g. "2 large garlic cloves, crushed").
 - Extract ALL steps in order. Each step should be a complete instruction.
 - If the recipe spans multiple images, combine them into a single coherent recipe.
 - Ignore advertisements, page numbers, unrelated sidebar content, and other recipes on the same page.
-- If prep time, cook time, or servings are stated, extract them.
-
-Aisle examples:
-- "400g can chopped tomatoes" → aisle: "Tins, Cans & Packets"
-- "2 large garlic cloves" → aisle: "Fresh Fruit, Veg & Flowers"
-- "250g chicken breast" → aisle: "Meat & Fish"
-- "200ml double cream" → aisle: "Dairy, Eggs & Chilled"
-- "1 tsp ground cumin" → aisle: "Spices & Condiments"
-- "sourdough loaf" → aisle: "Bakery\""""
-
-
-Aisle = Literal[tuple(AISLES)]
+- If prep time, cook time, or servings are stated, extract them."""
 
 
 class ImageIngredient(BaseModel):
     raw_text: str
-    aisle: Aisle
 
 
 class ImageIngredientGroup(BaseModel):

@@ -166,7 +166,7 @@ def build_recipe_from_images(result: ImageExtractionResult) -> ParsedRecipe:
         group_name = group.name
         for img_ing in group.ingredients:
             ing = map_ingredient(
-                img_ing.raw_text, position, group_name, group_position, img_ing.aisle,
+                img_ing.raw_text, position, group_name, group_position,
             )
             ingredients.append(ing)
             position += 1
@@ -286,7 +286,6 @@ def map_ingredient(
     position: int,
     group_name: str | None = None,
     group_position: int | None = None,
-    aisle: str | None = None,
 ) -> ParsedIngredient:
     display_text = build_display_text(raw_text)
 
@@ -296,7 +295,6 @@ def map_ingredient(
         return ParsedIngredient(
             raw_text=raw_text,
             display_text=display_text,
-            aisle=aisle,
             position=position,
             group_name=group_name,
             group_position=group_position,
@@ -330,7 +328,6 @@ def map_ingredient(
         comment=comment,
         purpose=purpose,
         amounts=amounts,
-        aisle=aisle,
         position=position,
         group_name=group_name,
         group_position=group_position,

@@ -32,7 +32,7 @@ describe("buildShoppingItems", () => {
                 quantity: 1,
                 quantity_max: null,
                 unit: null,
-                aisle: "Fresh Fruit, Veg & Flowers",
+                aisle: "Fresh Fruit & Vegetables",
               },
             },
           ],
@@ -42,7 +42,7 @@ describe("buildShoppingItems", () => {
     } as unknown as ShoppingListData;
 
     const result = buildShoppingItems(list);
-    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
+    const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({
@@ -68,7 +68,7 @@ describe("buildShoppingItems", () => {
                 quantity: 2,
                 quantity_max: null,
                 unit: "clove",
-                aisle: "Fresh Fruit, Veg & Flowers",
+                aisle: "Fresh Fruit & Vegetables",
               },
             },
           ],
@@ -86,7 +86,7 @@ describe("buildShoppingItems", () => {
                 quantity: 3,
                 quantity_max: null,
                 unit: "clove",
-                aisle: "Fresh Fruit, Veg & Flowers",
+                aisle: "Fresh Fruit & Vegetables",
               },
             },
           ],
@@ -96,7 +96,7 @@ describe("buildShoppingItems", () => {
     } as unknown as ShoppingListData;
 
     const result = buildShoppingItems(list);
-    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
+    const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items).toHaveLength(2);
   });
@@ -148,7 +148,7 @@ describe("buildShoppingItems", () => {
                 quantity: 2,
                 quantity_max: 3,
                 unit: "clove",
-                aisle: "Fresh Fruit, Veg & Flowers",
+                aisle: "Fresh Fruit & Vegetables",
               },
             },
           ],
@@ -158,7 +158,7 @@ describe("buildShoppingItems", () => {
     } as unknown as ShoppingListData;
 
     const result = buildShoppingItems(list);
-    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
+    const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items[0].quantity).toBe("2–3 cloves");
   });
@@ -179,7 +179,7 @@ describe("buildShoppingItems", () => {
                 quantity: null,
                 quantity_max: null,
                 unit: null,
-                aisle: "Spices & Condiments",
+                aisle: "Oils & Spices",
               },
             },
           ],
@@ -189,7 +189,7 @@ describe("buildShoppingItems", () => {
     } as unknown as ShoppingListData;
 
     const result = buildShoppingItems(list);
-    const items = getAisle(result, "Spices & Condiments");
+    const items = getAisle(result, "Oils & Spices");
 
     expect(items[0].quantity).toBe("");
   });
@@ -245,7 +245,7 @@ describe("buildShoppingItems", () => {
                 quantity: null,
                 quantity_max: null,
                 unit: null,
-                aisle: "Fresh Fruit, Veg & Flowers",
+                aisle: "Fresh Fruit & Vegetables",
               },
             },
             {
@@ -257,7 +257,7 @@ describe("buildShoppingItems", () => {
                 quantity: null,
                 quantity_max: null,
                 unit: null,
-                aisle: "Fresh Fruit, Veg & Flowers",
+                aisle: "Fresh Fruit & Vegetables",
               },
             },
           ],
@@ -267,7 +267,7 @@ describe("buildShoppingItems", () => {
     } as unknown as ShoppingListData;
 
     const result = buildShoppingItems(list);
-    const items = getAisle(result, "Fresh Fruit, Veg & Flowers");
+    const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items[0].displayName).toBe("avocado");
     expect(items[1].displayName).toBe("tomato");

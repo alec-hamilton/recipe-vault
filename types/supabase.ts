@@ -75,6 +75,30 @@ export type Database = {
           },
         ];
       };
+      ingredient_catalog: {
+        Row: {
+          aisle: string;
+          created_at: string;
+          id: string;
+          name: string;
+          updated_at: string;
+        };
+        Insert: {
+          aisle: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          updated_at?: string;
+        };
+        Update: {
+          aisle?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       ingredients: {
         Row: {
           aisle: string;
@@ -366,7 +390,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      sync_ingredient_aisles: { Args: never; Returns: number };
+      unmapped_ingredient_names: {
+        Args: never;
+        Returns: {
+          name: string;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;
