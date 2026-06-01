@@ -13,30 +13,35 @@ import {
   type ShoppingItem,
   totalProgress,
 } from "@/lib/shopping-list";
+import { useAisles } from "@/queries/use-aisles";
 import { useShoppingList } from "@/queries/use-shopping-list";
-import { AISLES } from "@/schemas/aisles";
 
 export default function ShoppingListScreen() {
+  const { data: aisles } = useAisles();
   const { data: shoppingList } = useShoppingList();
   const { toggle, clear, addCustomItem, removeRecipe } =
     useShoppingListMutations();
   const [customItemName, setCustomItemName] = useState("");
 
+  const aisleNames = useMemo(() => (aisles ?? []).map((a) => a.name), [aisles]);
+
   const grouped = useMemo(() => {
     if (!shoppingList) return new Map<string, ShoppingItem[]>();
-    return buildShoppingItems(shoppingList);
-  }, [shoppingList]);
+    return buildShoppingItems(shoppingList, aisleNames);
+  }, [shoppingList, aisleNames]);
 
   const { ticked, total } = useMemo(() => totalProgress(grouped), [grouped]);
 
   const isEmpty = total === 0;
 
   const sections = useMemo(() => {
-    return AISLES.filter((aisle) => grouped.has(aisle)).map((aisle) => ({
-      title: aisle,
-      data: grouped.get(aisle) ?? [],
-    }));
-  }, [grouped]);
+    return aisleNames
+      .filter((aisle) => grouped.has(aisle))
+      .map((aisle) => ({
+        title: aisle,
+        data: grouped.get(aisle) ?? [],
+      }));
+  }, [grouped, aisleNames]);
 
   const recipes = useMemo(() => {
     if (!shoppingList) return [];

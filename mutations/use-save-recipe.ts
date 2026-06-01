@@ -51,7 +51,6 @@ export function useSaveRecipe() {
                 size: ing.size,
                 comment: ing.comment,
                 purpose: ing.purpose,
-                aisle: ing.aisle ?? "Other",
                 position: ing.position,
                 group_name: ing.group_name,
                 group_position: ing.group_position,

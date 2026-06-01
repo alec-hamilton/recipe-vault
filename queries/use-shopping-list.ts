@@ -17,10 +17,10 @@ export function useShoppingList() {
             recipe:recipes ( id, title, image_url, prep_time_minutes, cook_time_minutes ),
             shopping_list_items (
               *,
-              ingredient:ingredients ( id, name, quantity, quantity_max, unit, aisle, raw_text )
+              ingredient:ingredients ( id, name, quantity, quantity_max, unit, aisle:aisles(name), raw_text )
             )
           ),
-          shopping_list_custom_items (*)
+          shopping_list_custom_items ( id, shopping_list_id, name, is_ticked, added_at, aisle:aisles(name) )
         `,
         )
         .maybeSingle();

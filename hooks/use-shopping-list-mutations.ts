@@ -111,39 +111,23 @@ function applyAddCustomItem(
     id: `temp-${Date.now()}`,
     shopping_list_id: data.id,
     name: name.trim(),
-    aisle: "Other",
+    aisle: { name: "Other" },
     is_ticked: false,
     added_at: new Date().toISOString(),
-  });
+  } as ShoppingListData["shopping_list_custom_items"][number]);
   return data;
 }
 
 // --- Aisle lookup ---
 
-async function lookupAisle(name: string): Promise<string> {
+async function lookupAisleId(name: string): Promise<number | undefined> {
   const { data } = await supabase
-    .from("ingredients")
-    .select("aisle")
-    .ilike("name", name.trim())
-    .limit(100);
+    .from("ingredient_catalog")
+    .select("aisle_id")
+    .eq("name", name.toLowerCase().trim())
+    .maybeSingle();
 
-  if (!data || data.length === 0) return "Other";
-
-  const counts = new Map<string, number>();
-  for (const row of data) {
-    counts.set(row.aisle, (counts.get(row.aisle) ?? 0) + 1);
-  }
-
-  let bestAisle = "Other";
-  let bestCount = 0;
-  for (const [aisle, count] of counts) {
-    if (count > bestCount) {
-      bestAisle = aisle;
-      bestCount = count;
-    }
-  }
-
-  return bestAisle;
+  return data?.aisle_id ?? undefined;
 }
 
 // --- The hook ---
@@ -324,11 +308,15 @@ export function useShoppingListMutations() {
 
       if (listError) throw listError;
 
-      const aisle = await lookupAisle(name);
+      const aisleId = await lookupAisleId(name);
 
       const { error } = await supabase
         .from("shopping_list_custom_items")
-        .insert({ shopping_list_id: list.id, name: name.trim(), aisle });
+        .insert({
+          shopping_list_id: list.id,
+          name: name.trim(),
+          ...(aisleId !== undefined && { aisle_id: aisleId }),
+        });
 
       if (error) throw error;
     },

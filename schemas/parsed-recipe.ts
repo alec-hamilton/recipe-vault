@@ -31,7 +31,6 @@ export const parsedRecipeSchema = z.object({
       comment: z.string().nullish(),
       purpose: z.string().nullish(),
       amounts: z.array(ingredientAmountSchema).nullish().default([]),
-      aisle: z.string().nullish(),
       position: z.number(),
       group_name: z.string().nullish(),
       group_position: z.number().nullish(),

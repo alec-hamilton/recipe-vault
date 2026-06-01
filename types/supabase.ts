@@ -34,6 +34,24 @@ export type Database = {
   };
   public: {
     Tables: {
+      aisles: {
+        Row: {
+          id: number;
+          name: string;
+          sort_order: number;
+        };
+        Insert: {
+          id: number;
+          name: string;
+          sort_order: number;
+        };
+        Update: {
+          id?: number;
+          name?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       ingredient_amounts: {
         Row: {
           id: string;
@@ -77,31 +95,39 @@ export type Database = {
       };
       ingredient_catalog: {
         Row: {
-          aisle: string;
+          aisle_id: number;
           created_at: string;
           id: string;
           name: string;
           updated_at: string;
         };
         Insert: {
-          aisle: string;
+          aisle_id: number;
           created_at?: string;
           id?: string;
           name: string;
           updated_at?: string;
         };
         Update: {
-          aisle?: string;
+          aisle_id?: number;
           created_at?: string;
           id?: string;
           name?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "ingredient_catalog_aisle_id_fkey";
+            columns: ["aisle_id"];
+            isOneToOne: false;
+            referencedRelation: "aisles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       ingredients: {
         Row: {
-          aisle: string;
+          aisle_id: number;
           comment: string | null;
           display_text: string | null;
           group_name: string | null;
@@ -119,7 +145,7 @@ export type Database = {
           unit: string | null;
         };
         Insert: {
-          aisle?: string;
+          aisle_id?: number;
           comment?: string | null;
           display_text?: string | null;
           group_name?: string | null;
@@ -137,7 +163,7 @@ export type Database = {
           unit?: string | null;
         };
         Update: {
-          aisle?: string;
+          aisle_id?: number;
           comment?: string | null;
           display_text?: string | null;
           group_name?: string | null;
@@ -155,6 +181,13 @@ export type Database = {
           unit?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "ingredients_aisle_id_fkey";
+            columns: ["aisle_id"];
+            isOneToOne: false;
+            referencedRelation: "aisles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "ingredients_recipe_id_fkey";
             columns: ["recipe_id"];
@@ -224,7 +257,7 @@ export type Database = {
       shopping_list_custom_items: {
         Row: {
           added_at: string;
-          aisle: string;
+          aisle_id: number;
           id: string;
           is_ticked: boolean;
           name: string;
@@ -232,7 +265,7 @@ export type Database = {
         };
         Insert: {
           added_at?: string;
-          aisle?: string;
+          aisle_id?: number;
           id?: string;
           is_ticked?: boolean;
           name: string;
@@ -240,13 +273,20 @@ export type Database = {
         };
         Update: {
           added_at?: string;
-          aisle?: string;
+          aisle_id?: number;
           id?: string;
           is_ticked?: boolean;
           name?: string;
           shopping_list_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "shopping_list_custom_items_aisle_id_fkey";
+            columns: ["aisle_id"];
+            isOneToOne: false;
+            referencedRelation: "aisles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "shopping_list_custom_items_shopping_list_id_fkey";
             columns: ["shopping_list_id"];

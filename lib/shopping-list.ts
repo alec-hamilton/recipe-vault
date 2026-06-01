@@ -1,6 +1,5 @@
 import { pluralizeUnit } from "@/lib/format";
 import type { ShoppingListData } from "@/queries/use-shopping-list";
-import { AISLES } from "@/schemas/aisles";
 
 export type ShoppingItem = {
   displayName: string;
@@ -23,13 +22,14 @@ function formatQuantity(
 
 export function buildShoppingItems(
   list: ShoppingListData,
+  aisleNames: string[],
 ): Map<string, ShoppingItem[]> {
   const byAisle = new Map<string, ShoppingItem[]>();
 
   for (const recipe of list.shopping_list_recipes) {
     for (const item of recipe.shopping_list_items) {
       const ing = item.ingredient;
-      const aisle = ing.aisle;
+      const aisle = ing.aisle.name;
       const row: ShoppingItem = {
         displayName: ing.name ?? ing.raw_text,
         itemId: item.id,
@@ -48,21 +48,22 @@ export function buildShoppingItems(
   }
 
   for (const item of list.shopping_list_custom_items) {
+    const aisle = item.aisle.name;
     const row: ShoppingItem = {
       displayName: item.name,
       itemId: item.id,
       isTicked: item.is_ticked,
       quantity: "",
-      aisle: item.aisle,
+      aisle,
       source: "custom",
     };
-    const items = byAisle.get(item.aisle) ?? [];
+    const items = byAisle.get(aisle) ?? [];
     items.push(row);
-    byAisle.set(item.aisle, items);
+    byAisle.set(aisle, items);
   }
 
   const ordered = new Map<string, ShoppingItem[]>();
-  for (const aisle of AISLES) {
+  for (const aisle of aisleNames) {
     const items = byAisle.get(aisle);
     if (items) {
       items.sort((a, b) => a.displayName.localeCompare(b.displayName));

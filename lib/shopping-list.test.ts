@@ -6,6 +6,22 @@ import {
   totalProgress,
 } from "./shopping-list";
 
+const TEST_AISLES = [
+  "Fresh Fruit & Vegetables",
+  "Meat & Fish",
+  "Dairy, Eggs & Chilled",
+  "Bakery",
+  "Tins, Cans & Packets",
+  "Oils & Spices",
+  "Condiments & Sauces",
+  "Frozen",
+  "Household",
+  "Alcohol",
+  "Baking",
+  "Pasta, Rice & Grains",
+  "Other",
+];
+
 function getAisle(
   result: ReturnType<typeof buildShoppingItems>,
   aisle: string,
@@ -32,7 +48,7 @@ describe("buildShoppingItems", () => {
                 quantity: 1,
                 quantity_max: null,
                 unit: null,
-                aisle: "Fresh Fruit & Vegetables",
+                aisle: { name: "Fresh Fruit & Vegetables" },
               },
             },
           ],
@@ -41,7 +57,7 @@ describe("buildShoppingItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
     const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items).toHaveLength(1);
@@ -68,7 +84,7 @@ describe("buildShoppingItems", () => {
                 quantity: 2,
                 quantity_max: null,
                 unit: "clove",
-                aisle: "Fresh Fruit & Vegetables",
+                aisle: { name: "Fresh Fruit & Vegetables" },
               },
             },
           ],
@@ -86,7 +102,7 @@ describe("buildShoppingItems", () => {
                 quantity: 3,
                 quantity_max: null,
                 unit: "clove",
-                aisle: "Fresh Fruit & Vegetables",
+                aisle: { name: "Fresh Fruit & Vegetables" },
               },
             },
           ],
@@ -95,7 +111,7 @@ describe("buildShoppingItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
     const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items).toHaveLength(2);
@@ -117,7 +133,7 @@ describe("buildShoppingItems", () => {
                 quantity: 100,
                 quantity_max: null,
                 unit: "g",
-                aisle: "Dairy, Eggs & Chilled",
+                aisle: { name: "Dairy, Eggs & Chilled" },
               },
             },
           ],
@@ -126,7 +142,7 @@ describe("buildShoppingItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
     const items = getAisle(result, "Dairy, Eggs & Chilled");
 
     expect(items[0].quantity).toBe("100 g");
@@ -148,7 +164,7 @@ describe("buildShoppingItems", () => {
                 quantity: 2,
                 quantity_max: 3,
                 unit: "clove",
-                aisle: "Fresh Fruit & Vegetables",
+                aisle: { name: "Fresh Fruit & Vegetables" },
               },
             },
           ],
@@ -157,7 +173,7 @@ describe("buildShoppingItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
     const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items[0].quantity).toBe("2–3 cloves");
@@ -179,7 +195,7 @@ describe("buildShoppingItems", () => {
                 quantity: null,
                 quantity_max: null,
                 unit: null,
-                aisle: "Oils & Spices",
+                aisle: { name: "Oils & Spices" },
               },
             },
           ],
@@ -188,7 +204,7 @@ describe("buildShoppingItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
     const items = getAisle(result, "Oils & Spices");
 
     expect(items[0].quantity).toBe("");
@@ -201,14 +217,19 @@ describe("buildShoppingItems", () => {
         {
           id: "custom-1",
           name: "milk",
-          aisle: "Dairy, Eggs & Chilled",
+          aisle: { name: "Dairy, Eggs & Chilled" },
           is_ticked: false,
         },
-        { id: "custom-2", name: "bread", aisle: "Bakery", is_ticked: true },
+        {
+          id: "custom-2",
+          name: "bread",
+          aisle: { name: "Bakery" },
+          is_ticked: true,
+        },
       ],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
 
     const dairy = getAisle(result, "Dairy, Eggs & Chilled");
     expect(dairy).toHaveLength(1);
@@ -245,7 +266,7 @@ describe("buildShoppingItems", () => {
                 quantity: null,
                 quantity_max: null,
                 unit: null,
-                aisle: "Fresh Fruit & Vegetables",
+                aisle: { name: "Fresh Fruit & Vegetables" },
               },
             },
             {
@@ -257,7 +278,7 @@ describe("buildShoppingItems", () => {
                 quantity: null,
                 quantity_max: null,
                 unit: null,
-                aisle: "Fresh Fruit & Vegetables",
+                aisle: { name: "Fresh Fruit & Vegetables" },
               },
             },
           ],
@@ -266,7 +287,7 @@ describe("buildShoppingItems", () => {
       shopping_list_custom_items: [],
     } as unknown as ShoppingListData;
 
-    const result = buildShoppingItems(list);
+    const result = buildShoppingItems(list, TEST_AISLES);
     const items = getAisle(result, "Fresh Fruit & Vegetables");
 
     expect(items[0].displayName).toBe("avocado");
