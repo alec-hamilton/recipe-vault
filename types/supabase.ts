@@ -257,7 +257,6 @@ export type Database = {
       shopping_list_custom_items: {
         Row: {
           added_at: string;
-          aisle_id: number;
           id: string;
           is_ticked: boolean;
           name: string;
@@ -265,7 +264,6 @@ export type Database = {
         };
         Insert: {
           added_at?: string;
-          aisle_id?: number;
           id?: string;
           is_ticked?: boolean;
           name: string;
@@ -273,20 +271,12 @@ export type Database = {
         };
         Update: {
           added_at?: string;
-          aisle_id?: number;
           id?: string;
           is_ticked?: boolean;
           name?: string;
           shopping_list_id?: string;
         };
         Relationships: [
-          {
-            foreignKeyName: "shopping_list_custom_items_aisle_id_fkey";
-            columns: ["aisle_id"];
-            isOneToOne: false;
-            referencedRelation: "aisles";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "shopping_list_custom_items_shopping_list_id_fkey";
             columns: ["shopping_list_id"];

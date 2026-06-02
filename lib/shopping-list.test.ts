@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ShoppingListData } from "@/queries/use-shopping-list";
 import {
+  ADDED_BY_YOU,
   aisleProgress,
   buildShoppingItems,
   totalProgress,
@@ -210,44 +211,84 @@ describe("buildShoppingItems", () => {
     expect(items[0].quantity).toBe("");
   });
 
-  it("includes custom items in the correct aisle", () => {
+  it("groups custom items into the 'Added by you' section in insertion order", () => {
     const list = {
       shopping_list_recipes: [],
       shopping_list_custom_items: [
         {
-          id: "custom-1",
-          name: "milk",
-          aisle: { name: "Dairy, Eggs & Chilled" },
-          is_ticked: false,
-        },
-        {
           id: "custom-2",
           name: "bread",
-          aisle: { name: "Bakery" },
           is_ticked: true,
+          added_at: "2026-06-02T10:05:00Z",
+        },
+        {
+          id: "custom-1",
+          name: "milk",
+          is_ticked: false,
+          added_at: "2026-06-02T10:00:00Z",
+        },
+      ],
+    } as unknown as ShoppingListData;
+
+    const result = buildShoppingItems(list, TEST_AISLES);
+    const added = getAisle(result, ADDED_BY_YOU);
+
+    expect(added).toHaveLength(2);
+    // sorted by added_at ascending (oldest first), not alphabetically
+    expect(added[0]).toMatchObject({
+      displayName: "milk",
+      itemId: "custom-1",
+      isTicked: false,
+      quantity: "",
+      aisle: ADDED_BY_YOU,
+      source: "custom",
+    });
+    expect(added[1]).toMatchObject({
+      displayName: "bread",
+      itemId: "custom-2",
+      isTicked: true,
+      source: "custom",
+    });
+  });
+
+  it("orders the 'Added by you' section ahead of aisle sections", () => {
+    const list = {
+      shopping_list_recipes: [
+        {
+          id: "recipe-1",
+          recipe_id: "r1",
+          shopping_list_items: [
+            {
+              id: "item-1",
+              is_ticked: false,
+              ingredient: {
+                name: "onion",
+                raw_text: "1 onion",
+                quantity: 1,
+                quantity_max: null,
+                unit: null,
+                aisle: { name: "Fresh Fruit & Vegetables" },
+              },
+            },
+          ],
+        },
+      ],
+      shopping_list_custom_items: [
+        {
+          id: "custom-1",
+          name: "milk",
+          is_ticked: false,
+          added_at: "2026-06-02T10:00:00Z",
         },
       ],
     } as unknown as ShoppingListData;
 
     const result = buildShoppingItems(list, TEST_AISLES);
 
-    const dairy = getAisle(result, "Dairy, Eggs & Chilled");
-    expect(dairy).toHaveLength(1);
-    expect(dairy[0]).toMatchObject({
-      displayName: "milk",
-      itemId: "custom-1",
-      isTicked: false,
-      quantity: "",
-      source: "custom",
-    });
-
-    const bakery = getAisle(result, "Bakery");
-    expect(bakery).toHaveLength(1);
-    expect(bakery[0]).toMatchObject({
-      displayName: "bread",
-      source: "custom",
-      isTicked: true,
-    });
+    expect([...result.keys()]).toEqual([
+      ADDED_BY_YOU,
+      "Fresh Fruit & Vegetables",
+    ]);
   });
 
   it("sorts items alphabetically within an aisle", () => {

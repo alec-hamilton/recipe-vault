@@ -1,6 +1,8 @@
 import { pluralizeUnit } from "@/lib/format";
 import type { ShoppingListData } from "@/queries/use-shopping-list";
 
+export const ADDED_BY_YOU = "Added by you";
+
 export type ShoppingItem = {
   displayName: string;
   itemId: string;
@@ -47,22 +49,21 @@ export function buildShoppingItems(
     }
   }
 
-  for (const item of list.shopping_list_custom_items) {
-    const aisle = item.aisle.name;
-    const row: ShoppingItem = {
+  const customItems = [...list.shopping_list_custom_items]
+    .sort((a, b) => a.added_at.localeCompare(b.added_at))
+    .map<ShoppingItem>((item) => ({
       displayName: item.name,
       itemId: item.id,
       isTicked: item.is_ticked,
       quantity: "",
-      aisle,
+      aisle: ADDED_BY_YOU,
       source: "custom",
-    };
-    const items = byAisle.get(aisle) ?? [];
-    items.push(row);
-    byAisle.set(aisle, items);
-  }
+    }));
 
   const ordered = new Map<string, ShoppingItem[]>();
+  if (customItems.length > 0) {
+    ordered.set(ADDED_BY_YOU, customItems);
+  }
   for (const aisle of aisleNames) {
     const items = byAisle.get(aisle);
     if (items) {

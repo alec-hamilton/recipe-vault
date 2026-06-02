@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import * as Crypto from "expo-crypto";
 import { supabase } from "@/lib/supabase";
 import {
   shoppingListKey as SHOPPING_LIST_KEY,
@@ -105,29 +106,17 @@ function applyRemoveRecipe(
 
 function applyAddCustomItem(
   data: ShoppingListData,
+  id: string,
   name: string,
 ): ShoppingListData {
   data.shopping_list_custom_items.push({
-    id: `temp-${Date.now()}`,
+    id,
     shopping_list_id: data.id,
     name: name.trim(),
-    aisle: { name: "Other" },
     is_ticked: false,
     added_at: new Date().toISOString(),
-  } as ShoppingListData["shopping_list_custom_items"][number]);
+  });
   return data;
-}
-
-// --- Aisle lookup ---
-
-async function lookupAisleId(name: string): Promise<number | undefined> {
-  const { data } = await supabase
-    .from("ingredient_catalog")
-    .select("aisle_id")
-    .eq("name", name.toLowerCase().trim())
-    .maybeSingle();
-
-  return data?.aisle_id ?? undefined;
 }
 
 // --- The hook ---
@@ -293,7 +282,7 @@ export function useShoppingListMutations() {
   });
 
   const addCustomItemMutation = useMutation({
-    mutationFn: async ({ name }: { name: string }) => {
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
@@ -308,21 +297,19 @@ export function useShoppingListMutations() {
 
       if (listError) throw listError;
 
-      const aisleId = await lookupAisleId(name);
-
       const { error } = await supabase
         .from("shopping_list_custom_items")
         .insert({
+          id,
           shopping_list_id: list.id,
           name: name.trim(),
-          ...(aisleId !== undefined && { aisle_id: aisleId }),
         });
 
       if (error) throw error;
     },
-    onMutate: async ({ name }) => ({
+    onMutate: async ({ id, name }) => ({
       previous: await optimisticUpdate(queryClient, (data) =>
-        applyAddCustomItem(data, name),
+        applyAddCustomItem(data, id, name),
       ),
     }),
     onError: (_err, _vars, context) => {
@@ -384,7 +371,7 @@ export function useShoppingListMutations() {
     },
 
     addCustomItem(name: string): void {
-      addCustomItemMutation.mutate({ name });
+      addCustomItemMutation.mutate({ id: Crypto.randomUUID(), name });
     },
 
     removeRecipe(shoppingListRecipeId: string): void {

@@ -35,13 +35,11 @@ export default function ShoppingListScreen() {
   const isEmpty = total === 0;
 
   const sections = useMemo(() => {
-    return aisleNames
-      .filter((aisle) => grouped.has(aisle))
-      .map((aisle) => ({
-        title: aisle,
-        data: grouped.get(aisle) ?? [],
-      }));
-  }, [grouped, aisleNames]);
+    return [...grouped.entries()].map(([title, data]) => ({
+      title,
+      data,
+    }));
+  }, [grouped]);
 
   const recipes = useMemo(() => {
     if (!shoppingList) return [];

@@ -20,7 +20,7 @@ export function useShoppingList() {
               ingredient:ingredients ( id, name, quantity, quantity_max, unit, aisle:aisles(name), raw_text )
             )
           ),
-          shopping_list_custom_items ( id, shopping_list_id, name, is_ticked, added_at, aisle:aisles(name) )
+          shopping_list_custom_items ( id, shopping_list_id, name, is_ticked, added_at )
         `,
         )
         .maybeSingle();
