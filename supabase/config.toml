@@ -418,7 +418,9 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 
 [functions.catalog-sync]
 enabled = true
-verify_jwt = true
+# Service-invoked (GitHub Actions cron) — authenticated by a shared secret key
+# in the function itself, not a user JWT, so the gateway JWT check is off.
+verify_jwt = false
 import_map = "./functions/catalog-sync/deno.json"
 # Uncomment to specify a custom file path to the entrypoint.
 # Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx

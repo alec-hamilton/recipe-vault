@@ -13,5 +13,5 @@ jobs:
         run: |
           curl -f -X POST \
             "${{ secrets.SUPABASE_URL }}/functions/v1/catalog-sync" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SB_SECRET_KEY }}" \
             -H "Content-Type: application/json"

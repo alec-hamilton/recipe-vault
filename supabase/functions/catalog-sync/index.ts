@@ -9,21 +9,21 @@ Deno.serve(async (req) => {
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const secretKey = Deno.env.get("SB_SECRET_KEY");
   const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY");
 
-  if (!supabaseUrl || !serviceRoleKey || !anthropicKey) {
+  if (!supabaseUrl || !secretKey || !anthropicKey) {
     return new Response("Missing required environment variables", {
       status: 500,
     });
   }
 
   const authHeader = req.headers.get("Authorization");
-  if (authHeader !== `Bearer ${serviceRoleKey}`) {
+  if (authHeader !== `Bearer ${secretKey}`) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey);
+  const supabase = createClient(supabaseUrl, secretKey);
 
   // Load aisle name → id mapping
   const { data: aisleRows, error: aisleError } = await supabase
@@ -47,26 +47,30 @@ Deno.serve(async (req) => {
     ),
   });
 
-  // Step 1: discover unmapped ingredient names
-  const { data: unmapped, error: discoverError } = await supabase.rpc(
-    "unmapped_ingredient_names",
-  );
-  if (discoverError) {
-    return new Response(JSON.stringify({ error: discoverError.message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  const anthropic = createAnthropic({ apiKey: anthropicKey });
 
-  const unmappedNames: string[] = (unmapped ?? []).map(
-    (r: { name: string }) => r.name,
-  );
-
-  // Step 2: assign aisles via LLM
+  // Loop until nothing is left unmapped: the model sometimes omits items from a
+  // long list, so re-discover the remainder after each insert and re-run. The
+  // pass cap and the no-progress breaks guard against an infinite loop.
+  let totalUnmapped = 0;
   let inserted = 0;
 
-  if (unmappedNames.length > 0) {
-    const anthropic = createAnthropic({ apiKey: anthropicKey });
+  for (let pass = 0; pass < 25; pass++) {
+    const { data: unmapped, error: discoverError } = await supabase.rpc(
+      "unmapped_ingredient_names",
+    );
+    if (discoverError) {
+      return new Response(JSON.stringify({ error: discoverError.message }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    const unmappedNames: string[] = (unmapped ?? []).map(
+      (r: { name: string }) => r.name,
+    );
+    if (pass === 0) totalUnmapped = unmappedNames.length;
+    if (unmappedNames.length === 0) break;
 
     const { output } = await generateText({
       model: anthropic("claude-haiku-4-5-20251001"),
@@ -81,16 +85,24 @@ ${JSON.stringify(unmappedNames)}
 Return every ingredient with its assigned aisle.`,
     });
 
-    // Step 3: insert new catalog entries
+    // Keep only names from the current unmapped set (drops anything the model
+    // invented) and dedupe by normalized name; the security-definer RPC already
+    // excludes cataloged names, so a plain insert can't collide.
+    const unmappedSet = new Set(unmappedNames);
+    const rowsByName = new Map<string, string>();
+    for (const a of output.assignments) {
+      const name = a.name.toLowerCase().trim();
+      if (unmappedSet.has(name)) rowsByName.set(name, a.aisle);
+    }
+    const rows = Array.from(rowsByName, ([name, aisle]) => ({
+      name,
+      aisle_id: aisleIdByName.get(aisle),
+    }));
+    if (rows.length === 0) break;
+
     const { data, error: insertError } = await supabase
       .from("ingredient_catalog")
-      .upsert(
-        output.assignments.map((a) => ({
-          name: a.name.toLowerCase().trim(),
-          aisle_id: aisleIdByName.get(a.aisle),
-        })),
-        { onConflict: "name", ignoreDuplicates: true },
-      )
+      .insert(rows)
       .select("id");
 
     if (insertError) {
@@ -100,7 +112,7 @@ Return every ingredient with its assigned aisle.`,
       });
     }
 
-    inserted = data?.length ?? 0;
+    inserted += data?.length ?? 0;
   }
 
   // Step 4: sync ingredient aisles to match catalog
@@ -116,7 +128,7 @@ Return every ingredient with its assigned aisle.`,
 
   return new Response(
     JSON.stringify({
-      unmapped: unmappedNames.length,
+      unmapped: totalUnmapped,
       inserted,
       synced: synced ?? 0,
     }),
