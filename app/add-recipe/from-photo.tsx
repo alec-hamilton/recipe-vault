@@ -4,7 +4,6 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Image,
   Pressable,
   ScrollView,
   Text,
@@ -12,6 +11,7 @@ import {
 } from "react-native";
 import { StyledSafeAreaView } from "@/components/safe-area-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
+import { Image } from "@/components/ui/image";
 import { useParsedRecipe } from "@/contexts/parsed-recipe";
 import { useParseRecipeImage } from "@/mutations/use-parse-recipe-image";
 
@@ -22,7 +22,7 @@ type SelectedImage = {
 
 export default function FromPhotoScreen() {
   const router = useRouter();
-  const { setRecipe } = useParsedRecipe();
+  const { setRecipe, setImageBase64 } = useParsedRecipe();
   const [images, setImages] = useState<SelectedImage[]>([]);
   const {
     mutate: parse,
@@ -93,7 +93,8 @@ export default function FromPhotoScreen() {
       images.map((img) => img.base64),
       {
         onSuccess: (data) => {
-          setRecipe(data);
+          setRecipe({ ...data, image_url: images[0]?.uri ?? data.image_url });
+          setImageBase64(images[0]?.base64);
           router.push("/add-recipe/review");
         },
       },
@@ -118,14 +119,14 @@ export default function FromPhotoScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             className="mb-3"
-            contentContainerClassName="gap-3"
+            contentContainerClassName="gap-3 pt-2 pr-2"
           >
             {images.map((img, i) => (
               <View key={img.uri} className="relative">
                 <Image
-                  source={{ uri: img.uri }}
+                  source={img.uri}
                   className="h-24 w-24 rounded-xl"
-                  resizeMode="cover"
+                  contentFit="cover"
                 />
                 <Pressable
                   onPress={() => removeImage(i)}

@@ -1,17 +1,25 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { uploadRecipeImage } from "@/lib/storage";
 import { supabase } from "@/lib/supabase";
 import type { ParsedRecipe } from "@/schemas/parsed-recipe";
+
+type SaveRecipeInput = {
+  recipe: ParsedRecipe;
+  imageBase64: string | undefined;
+};
 
 export function useSaveRecipe() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (recipe: ParsedRecipe) => {
+    mutationFn: async ({ recipe, imageBase64 }: SaveRecipeInput) => {
       const {
         data: { user },
       } = await supabase.auth.getUser();
 
       if (!user) throw new Error("Not authenticated");
+
+      const isLocalImage = recipe.image_url?.startsWith("file://");
 
       const { data: saved, error: recipeError } = await supabase
         .from("recipes")
@@ -22,7 +30,7 @@ export function useSaveRecipe() {
           source_url: recipe.source_url,
           source_type: recipe.source_type,
           source_name: recipe.source_name,
-          image_url: recipe.image_url,
+          image_url: isLocalImage ? null : recipe.image_url,
           servings: recipe.servings,
           prep_time_minutes: recipe.prep_time_minutes,
           cook_time_minutes: recipe.cook_time_minutes,
@@ -33,6 +41,21 @@ export function useSaveRecipe() {
       if (recipeError) throw recipeError;
 
       const recipeId = saved.id;
+
+      if (isLocalImage && imageBase64) {
+        const storagePath = await uploadRecipeImage(
+          imageBase64,
+          user.id,
+          recipeId,
+        );
+
+        const { error: updateError } = await supabase
+          .from("recipes")
+          .update({ image_url: storagePath })
+          .eq("id", recipeId);
+
+        if (updateError) throw updateError;
+      }
 
       if (recipe.ingredients.length > 0) {
         const { data: savedIngredients, error: ingredientsError } =

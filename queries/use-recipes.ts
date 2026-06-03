@@ -17,3 +17,5 @@ export function useRecipes() {
     },
   });
 }
+
+export type Recipe = NonNullable<ReturnType<typeof useRecipes>["data"]>[number];

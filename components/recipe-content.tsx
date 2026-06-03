@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { Image } from "@/components/ui/image";
+import { useResolvedImageUrl } from "@/hooks/use-image-url";
 import { formatTime, totalTime } from "@/lib/format";
 import type { ParsedRecipe } from "@/schemas/parsed-recipe";
 import type { Tables } from "@/types/supabase";
@@ -36,16 +38,20 @@ export function RecipeContent({
 }: RecipeContentProps) {
   const [activeTab, setActiveTab] = useState<Tab>("ingredients");
   const totalMinutes = totalTime(prep_time_minutes, cook_time_minutes);
+  const resolvedImageUrl = useResolvedImageUrl(image_url);
 
   return (
     <View className="flex-1">
       <ScrollView className="flex-1">
-        {image_url ? (
+        {resolvedImageUrl ? (
           <View className="relative h-72 bg-zinc-300">
             <Image
-              source={{ uri: image_url }}
+              source={{
+                uri: resolvedImageUrl,
+                cacheKey: image_url ?? undefined,
+              }}
               className="h-full w-full"
-              resizeMode="cover"
+              contentFit="cover"
             />
             {source_name ? (
               <View className="absolute bottom-4 left-4 rounded-full bg-zinc-900/70 px-3 py-1.5">

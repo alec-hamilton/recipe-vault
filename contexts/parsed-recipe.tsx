@@ -4,6 +4,8 @@ import type { ParsedRecipe } from "@/schemas/parsed-recipe";
 type ParsedRecipeContextValue = {
   recipe: ParsedRecipe | undefined;
   setRecipe: (recipe: ParsedRecipe | undefined) => void;
+  imageBase64: string | undefined;
+  setImageBase64: (base64: string | undefined) => void;
 };
 
 const ParsedRecipeContext = createContext<ParsedRecipeContextValue | undefined>(
@@ -16,9 +18,12 @@ export function ParsedRecipeProvider({
   children: React.ReactNode;
 }) {
   const [recipe, setRecipe] = useState<ParsedRecipe | undefined>();
+  const [imageBase64, setImageBase64] = useState<string | undefined>();
 
   return (
-    <ParsedRecipeContext.Provider value={{ recipe, setRecipe }}>
+    <ParsedRecipeContext.Provider
+      value={{ recipe, setRecipe, imageBase64, setImageBase64 }}
+    >
       {children}
     </ParsedRecipeContext.Provider>
   );

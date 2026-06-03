@@ -7,7 +7,7 @@ import { useSaveRecipe } from "@/mutations/use-save-recipe";
 
 export default function ReviewScreen() {
   const router = useRouter();
-  const { recipe } = useParsedRecipe();
+  const { recipe, imageBase64 } = useParsedRecipe();
   const {
     mutate: save,
     isPending: isSaving,
@@ -18,11 +18,14 @@ export default function ReviewScreen() {
 
   function handleSave() {
     if (!recipe) return;
-    save(recipe, {
-      onSuccess: () => {
-        router.dismissAll();
+    save(
+      { recipe, imageBase64 },
+      {
+        onSuccess: () => {
+          router.dismissAll();
+        },
       },
-    });
+    );
   }
 
   return (
