@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Image } from "@/components/ui/image";
 import { useResolvedImageUrl } from "@/hooks/use-image-url";
 import { formatTime, totalTime } from "@/lib/format";
@@ -19,6 +20,8 @@ type RecipeContentProps = {
   cook_time_minutes?: number | null;
   ingredients: Ingredient[];
   steps: Step[];
+  isEditing?: boolean;
+  onEditDetails?: () => void;
   children?: React.ReactNode;
 };
 
@@ -34,6 +37,8 @@ export function RecipeContent({
   cook_time_minutes,
   ingredients,
   steps,
+  isEditing,
+  onEditDetails,
   children,
 }: RecipeContentProps) {
   const [activeTab, setActiveTab] = useState<Tab>("ingredients");
@@ -64,19 +69,32 @@ export function RecipeContent({
         ) : null}
 
         <View className="px-5 pt-5">
-          {source_name ? (
-            <Text className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-              {source_name}
-            </Text>
-          ) : null}
+          <View className="relative">
+            {source_name ? (
+              <Text className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                {source_name}
+              </Text>
+            ) : null}
 
-          <Text className="mt-1 text-2xl font-bold text-zinc-900">{title}</Text>
-
-          {description ? (
-            <Text className="mt-2 text-base italic text-zinc-500">
-              &ldquo;{description}&rdquo;
+            <Text className="mt-1 text-2xl font-bold text-zinc-900">
+              {title}
             </Text>
-          ) : null}
+
+            {description ? (
+              <Text className="mt-2 text-base italic text-zinc-500">
+                &ldquo;{description}&rdquo;
+              </Text>
+            ) : null}
+
+            {isEditing && onEditDetails ? (
+              <Pressable
+                onPress={onEditDetails}
+                className="absolute -right-1 -top-1 h-9 w-9 items-center justify-center rounded-full bg-zinc-200"
+              >
+                <IconSymbol name="pencil" size={16} color="#52525b" />
+              </Pressable>
+            ) : null}
+          </View>
 
           <View className="mt-4 flex-row rounded-xl bg-zinc-100">
             {totalMinutes ? (

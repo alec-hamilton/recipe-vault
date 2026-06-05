@@ -9,6 +9,14 @@ export default function AddRecipeLayout() {
         <Stack.Screen name="from-url" />
         <Stack.Screen name="from-photo" />
         <Stack.Screen name="review" />
+        <Stack.Screen
+          name="edit-details"
+          options={{
+            presentation: "formSheet",
+            sheetAllowedDetents: "fitToContents" as const,
+            sheetGrabberVisible: true,
+          }}
+        />
       </Stack>
     </ParsedRecipeProvider>
   );

@@ -57,6 +57,8 @@ export default function ReviewScreen() {
         cook_time_minutes={recipe.cook_time_minutes}
         ingredients={recipe.ingredients}
         steps={recipe.steps}
+        isEditing
+        onEditDetails={() => router.push("/add-recipe/edit-details")}
       />
     </StyledSafeAreaView>
   );

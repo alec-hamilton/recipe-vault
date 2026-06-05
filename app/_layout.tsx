@@ -49,7 +49,7 @@ function AppContent() {
             headerShown: false,
           }}
         />
-        <Stack.Screen name="recipe/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="recipe" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="auto" />
     </PersistQueryClientProvider>
